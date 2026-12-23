@@ -1,0 +1,1247 @@
+import type { ScriptureLayerId, ScriptureNode } from '../types/scripture';
+
+export interface LayerMeta {
+  id: ScriptureLayerId;
+  label: string;
+  sanskritLabel: string;
+  shortDesc: string;
+  orbitRadius: number;
+  baseY: number;
+  explodedY: number;
+  tiltX: number;
+  tiltZ: number;
+  hexColor: number;
+  cssColor: string;
+}
+
+export const LAYER_META: LayerMeta[] = [
+  {
+    id: 'vedas',
+    label: 'Vedas',
+    sanskritLabel: 'वेद',
+    shortDesc: 'Four foundational Shruti compilations of hymns, liturgy, chant, and wisdom.',
+    orbitRadius: 2.35,
+    baseY: 0.45,
+    explodedY: 2.2,
+    tiltX: 0.14,
+    tiltZ: 0.08,
+    hexColor: 0xffb703,
+    cssColor: '#FFB703',
+  },
+  {
+    id: 'upanishads',
+    label: 'Upanishads',
+    sanskritLabel: 'उपनिषद्',
+    shortDesc: 'Principal Vedantic treatises on Brahman, Atman, consciousness, and liberation.',
+    orbitRadius: 3.75,
+    baseY: 0.15,
+    explodedY: 1.05,
+    tiltX: -0.22,
+    tiltZ: 0.12,
+    hexColor: 0x22d3ee,
+    cssColor: '#22D3EE',
+  },
+  {
+    id: 'itihasas',
+    label: 'Itihasas',
+    sanskritLabel: 'इतिहास',
+    shortDesc: 'Grand epics and dialogues uniting dharma, action, devotion, and inner inquiry.',
+    orbitRadius: 4.95,
+    baseY: 0.0,
+    explodedY: 0.0,
+    tiltX: 0.09,
+    tiltZ: -0.14,
+    hexColor: 0xfb7185,
+    cssColor: '#FB7185',
+  },
+  {
+    id: 'puranas',
+    label: 'Puranas',
+    sanskritLabel: 'पुराण',
+    shortDesc: 'All eighteen Mahapuranas chronicling cosmology, lineages, deities, and dharma.',
+    orbitRadius: 6.35,
+    baseY: -0.25,
+    explodedY: -1.15,
+    tiltX: 0.24,
+    tiltZ: 0.11,
+    hexColor: 0xc084fc,
+    cssColor: '#C084FC',
+  },
+  {
+    id: 'granthas',
+    label: 'Granthas',
+    sanskritLabel: 'ग्रन्थ',
+    shortDesc: 'Darshanas, sutras, shastras, poetry, medicine, statecraft, and yoga manuals.',
+    orbitRadius: 7.65,
+    baseY: -0.45,
+    explodedY: -2.25,
+    tiltX: -0.16,
+    tiltZ: -0.09,
+    hexColor: 0x34d399,
+    cssColor: '#34D399',
+  },
+];
+
+export const LAYER_MAP: Record<ScriptureLayerId, LayerMeta> = LAYER_META.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<ScriptureLayerId, LayerMeta>
+);
+
+export const SCRIPTURE_CANON: ScriptureNode[] = [
+  // ── LAYER 1: VEDAS (4) ──────────────────────────────────────────────
+  {
+    id: 'rigveda',
+    title: 'Rigveda',
+    sanskrit: 'ऋग्वेद',
+    transliteration: 'Ṛgveda',
+    layer: 'vedas',
+    categoryLabel: 'Veda · Shruti',
+    tradition: 'Oldest Vedic Samhita',
+    structure: '10 Mandalas · 1,028 Suktas',
+    estimatedVerses: '10,552 Mantras',
+    primaryFocus: 'Hymns to cosmic order (Rta), fire, dawn, creation, and unity.',
+    summary:
+      'The oldest surviving layer of Vedic literature, gathering poetic hymns (riks) addressed to cosmic forces including Agni, Indra, Varuna, Ushas, and the undivided One reality.',
+    deitiesOrFigures: ['Agni', 'Indra', 'Varuna', 'Ushas', 'Vishvamitra', 'Vasistha', 'Gargi'],
+    linkedIds: ['samaveda', 'yajurveda', 'aitareya', 'brihadaranyaka', 'bhagavad-gita'],
+    featuredSampleRef: 'Mandala 10, Sukta 129 (Nasadiya Sukta)',
+    suggestedPrompts: [
+      'Explain the Nasadiya Sukta (10.129) line by line',
+      'What is Rta (cosmic order) in the Rigveda?',
+      'Meaning of Gayatri Mantra (3.62.10)',
+    ],
+  },
+  {
+    id: 'yajurveda',
+    title: 'Yajurveda',
+    sanskrit: 'यजुर्वेद',
+    transliteration: 'Yajurveda',
+    layer: 'vedas',
+    categoryLabel: 'Veda · Shruti',
+    tradition: 'Shukla & Krishna recensions',
+    structure: 'Shukla (40 Adhyayas) · Krishna (7 Kandas)',
+    estimatedVerses: '1,975 Mantras (Shukla)',
+    primaryFocus: 'Sacred ritual formulas, inner sacrifice, and ethical invocations.',
+    summary:
+      'The Veda of sacrificial prose and verse (yajus), organizing ceremonial architecture and culminating in the Isha Upanishad and Brihadaranyaka Upanishad.',
+    deitiesOrFigures: ['Rudra', 'Agni', 'Prajapati', 'Yajnavalkya', 'Vishnu'],
+    linkedIds: ['rigveda', 'isha', 'brihadaranyaka', 'taittiriya', 'katha'],
+    featuredSampleRef: 'Shukla Yajurveda, Adhyaya 36 (Shanti Patha)',
+    suggestedPrompts: [
+      'Difference between Shukla and Krishna Yajurveda',
+      'Explain the Shri Rudram hymn from Yajurveda',
+      'What is the Shanti Patha (36.17)?',
+    ],
+  },
+  {
+    id: 'samaveda',
+    title: 'Samaveda',
+    sanskrit: 'सामवेद',
+    transliteration: 'Sāmaveda',
+    layer: 'vedas',
+    categoryLabel: 'Veda · Shruti',
+    tradition: 'Kauthuma, Ranayaniya, Jaiminiya',
+    structure: 'Purvarchika & Uttararchika',
+    estimatedVerses: '1,875 Mantras',
+    primaryFocus: 'Melodic chants, sacred acoustics, and the roots of Indian music.',
+    summary:
+      'The Veda of sacred melody (saman), transforming Vedic hymns into musical notations that shaped classical Indian ragas, Gandharva Veda, and contemplative chanting.',
+    deitiesOrFigures: ['Soma', 'Agni', 'Indra', 'Savitri'],
+    linkedIds: ['rigveda', 'chandogya', 'kena', 'natyashastra'],
+    featuredSampleRef: 'Chandogya Tradition & Sama Chants',
+    suggestedPrompts: [
+      'How did Samaveda shape Indian classical music?',
+      'Which Upanishads belong to the Samaveda?',
+      'Why does Krishna praise the Samaveda in the Gita?',
+    ],
+  },
+  {
+    id: 'atharvaveda',
+    title: 'Atharvaveda',
+    sanskrit: 'अथर्ववेद',
+    transliteration: 'Atharvaveda',
+    layer: 'vedas',
+    categoryLabel: 'Veda · Shruti',
+    tradition: 'Shaunaka & Paippalada',
+    structure: '20 Kandas · 730 Suktas',
+    estimatedVerses: '5,977 Mantras',
+    primaryFocus: 'Healing, harmony, earth stewardship, household ethics, and philosophy.',
+    summary:
+      'The fourth Veda, uniting hymns on healing and Ayurveda, social harmony, the famous Hymn to the Earth (Prithvi Sukta), and deep metaphysical inquiry.',
+    deitiesOrFigures: ['Prithvi', 'Brahman', 'Atharvan', 'Angiras', 'Varuna'],
+    linkedIds: ['mundaka', 'mandukya', 'prashna', 'charaka-samhita'],
+    featuredSampleRef: 'Kanda 12, Sukta 1 (Prithvi Sukta)',
+    suggestedPrompts: [
+      'Explain the Prithvi Sukta (Hymn to the Earth)',
+      'How does Atharvaveda relate to Ayurveda?',
+      'What is the Skambha Sukta about?',
+    ],
+  },
+
+  // ── LAYER 2: PRINCIPAL UPANISHADS (11) ──────────────────────────────
+  {
+    id: 'isha',
+    title: 'Isha Upanishad',
+    sanskrit: 'ईशोपनिषद्',
+    transliteration: 'Īśopaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Shukla Yajurveda',
+    structure: '1 Chapter · 18 Mantras',
+    estimatedVerses: '18 Verses',
+    primaryFocus: 'Pervading divinity, renounced enjoyment, and balance of action and knowledge.',
+    summary:
+      'Closing chapter of the Shukla Yajurveda, teaching in 18 concise mantras that all existence is enveloped by the Divine and harmony arises from acting without clinging.',
+    deitiesOrFigures: ['Ishvara', 'Atman', 'Surya', 'Agni'],
+    linkedIds: ['yajurveda', 'bhagavad-gita', 'kena', 'ashtavakra-gita'],
+    featuredSampleRef: 'Mantra 1 (Ishavasyam Idam Sarvam)',
+    suggestedPrompts: [
+      'Explain Mantra 1 of Isha Upanishad',
+      'What do Vidya and Avidya mean in Isha Upanishad?',
+      'Explain the opening Purnamadah invocation',
+    ],
+  },
+  {
+    id: 'kena',
+    title: 'Kena Upanishad',
+    sanskrit: 'केनोपनिषद्',
+    transliteration: 'Kenopaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Samaveda',
+    structure: '4 Khandas',
+    estimatedVerses: '35 Verses & Prose',
+    primaryFocus: 'The silent awareness behind mind, speech, sight, and breath.',
+    summary:
+      'Opens with the question "By whom willed does the mind fly?", then illustrates through the parable of Uma Haimavati that Brahman powers every faculty yet cannot be captured by them.',
+    deitiesOrFigures: ['Uma Haimavati', 'Agni', 'Vayu', 'Indra'],
+    linkedIds: ['samaveda', 'mandukya', 'katha', 'devi-mahatmya'],
+    featuredSampleRef: 'Khanda 1, Mantra 1–2',
+    suggestedPrompts: [
+      'Tell the parable of Indra, Agni, Vayu, and Uma',
+      'What does "not what the eye sees, but that by which the eye sees" mean?',
+    ],
+  },
+  {
+    id: 'katha',
+    title: 'Katha Upanishad',
+    sanskrit: 'कठोपनिषद्',
+    transliteration: 'Kaṭhopaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Krishna Yajurveda',
+    structure: '2 Adhyayas · 6 Vallis',
+    estimatedVerses: '119 Verses',
+    primaryFocus: 'Dialogue of Nachiketa and Yama on death, the imperishable Self, and discipline.',
+    summary:
+      'Young Nachiketa rejects every worldly boon to ask Yama, Lord of Death, what persists beyond mortality—receiving the famous chariot metaphor of the mind and senses.',
+    deitiesOrFigures: ['Nachiketa', 'Yama', 'Atman'],
+    linkedIds: ['yajurveda', 'bhagavad-gita', 'yoga-sutras', 'garuda-purana'],
+    featuredSampleRef: 'Adhyaya 1, Valli 3, Verse 3 (Chariot Metaphor)',
+    suggestedPrompts: [
+      'Explain the chariot analogy in Katha Upanishad',
+      'Contrast Shreyas (the good) and Preyas (the pleasant)',
+      'What are Nachiketa’s three boons from Yama?',
+    ],
+  },
+  {
+    id: 'prashna',
+    title: 'Prashna Upanishad',
+    sanskrit: 'प्रश्नोपनिषद्',
+    transliteration: 'Praśnopaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Atharvaveda',
+    structure: '6 Prashnas (Questions)',
+    estimatedVerses: '67 Sections',
+    primaryFocus: 'Six seekers questioning Sage Pippalada on prana, sleep, Om, and consciousness.',
+    summary:
+      'Structured as six lucid Q&A sessions addressing the origin of beings, the supremacy of Prana (vital force), dreams, meditation on Aum, and the sixteen parts of the person.',
+    deitiesOrFigures: ['Pippalada', 'Prana', 'Prajapati'],
+    linkedIds: ['atharvaveda', 'mundaka', 'mandukya', 'hatha-yoga-pradipika'],
+    featuredSampleRef: 'Prashna 2 (Dialogue on Prana)',
+    suggestedPrompts: [
+      'Summarize the six questions asked to Pippalada',
+      'How does Prashna Upanishad explain Prana?',
+    ],
+  },
+  {
+    id: 'mundaka',
+    title: 'Mundaka Upanishad',
+    sanskrit: 'मुण्डकोपनिषद्',
+    transliteration: 'Muṇḍakopaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Atharvaveda',
+    structure: '3 Mundakas · 6 Khandas',
+    estimatedVerses: '64 Verses',
+    primaryFocus: 'Higher vs lower knowledge, two birds on one tree, and Satyameva Jayate.',
+    summary:
+      'Distinguishes informational study (apara vidya) from direct realization of the imperishable (para vidya), home to India’s national motto "Satyameva Jayate" and the bow-and-arrow meditation.',
+    deitiesOrFigures: ['Angiras', 'Shaunaka', 'Atman'],
+    linkedIds: ['atharvaveda', 'shvetashvatara', 'prashna', 'brahma-sutras'],
+    featuredSampleRef: 'Mundaka 3, Khanda 1, Verse 6 (Satyameva Jayate)',
+    suggestedPrompts: [
+      'Explain the two birds on the tree metaphor',
+      'Context of Satyameva Jayate in Mundaka Upanishad',
+      'Contrast Para Vidya and Apara Vidya',
+    ],
+  },
+  {
+    id: 'mandukya',
+    title: 'Mandukya Upanishad',
+    sanskrit: 'माण्डूक्योपनिषद्',
+    transliteration: 'Māṇḍūkyopaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Atharvaveda · Advaita',
+    structure: '12 Prose Mantras',
+    estimatedVerses: '12 Mantras',
+    primaryFocus: 'The syllable Aum and four states: waking, dreaming, deep sleep, and Turiya.',
+    summary:
+      'The shortest principal Upanishad, mapping A-U-M and the silence beyond it onto the four states of awareness—celebrated as the distillation of non-dual Vedanta.',
+    deitiesOrFigures: ['Atman', 'Brahman', 'Gaudapada'],
+    linkedIds: ['atharvaveda', 'ashtavakra-gita', 'vivekachudamani', 'brahma-sutras'],
+    featuredSampleRef: 'Mantra 1–2 (Aum & Ayam Atma Brahma)',
+    suggestedPrompts: [
+      'Map A, U, M, and silence to the four states of consciousness',
+      'What is Turiya in the Mandukya Upanishad?',
+    ],
+  },
+  {
+    id: 'taittiriya',
+    title: 'Taittiriya Upanishad',
+    sanskrit: 'तैत्तिरीयोपनिषद्',
+    transliteration: 'Taittirīyopaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Krishna Yajurveda',
+    structure: '3 Vallis (Shiksha, Ananda, Bhrigu)',
+    estimatedVerses: '31 Anuvakas',
+    primaryFocus: 'Five sheaths (Pancha Kosha), ethics for graduates, and joy of Brahman.',
+    summary:
+      'Contains the timeless convocation address ("Satyam vada, dharmam chara") and maps human existence through five nested sheaths from physical food to bliss.',
+    deitiesOrFigures: ['Varuna', 'Bhrigu', 'Atman'],
+    linkedIds: ['yajurveda', 'charaka-samhita', 'yoga-sutras', 'brahma-sutras'],
+    featuredSampleRef: 'Shikshavalli, Anuvaka 11 (Satyam Vada)',
+    suggestedPrompts: [
+      'Explain the five sheaths (Pancha Kosha)',
+      'Summarize the teacher’s farewell counsel in Shikshavalli',
+    ],
+  },
+  {
+    id: 'aitareya',
+    title: 'Aitareya Upanishad',
+    sanskrit: 'ऐतरेयोपनिषद्',
+    transliteration: 'Aitareyopaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Rigveda',
+    structure: '3 Adhyayas',
+    estimatedVerses: '33 Verses & Prose',
+    primaryFocus: 'Creation of the cosmos and the Mahavakya "Prajnanam Brahma".',
+    summary:
+      'Part of the Rigveda’s Aitareya Aranyaka, recounting how the Self projects cosmic faculties and culminating in the realization that consciousness itself is Brahman.',
+    deitiesOrFigures: ['Mahidasa Aitareya', 'Atman', 'Agni', 'Vayu'],
+    linkedIds: ['rigveda', 'brihadaranyaka', 'mandukya'],
+    featuredSampleRef: 'Adhyaya 3, Verse 3 (Prajnanam Brahma)',
+    suggestedPrompts: [
+      'Explain "Prajnanam Brahma" in Aitareya Upanishad',
+      'How does Aitareya describe the emergence of senses?',
+    ],
+  },
+  {
+    id: 'chandogya',
+    title: 'Chandogya Upanishad',
+    sanskrit: 'छान्दोग्योपनिषद्',
+    transliteration: 'Chāndogyopaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Samaveda',
+    structure: '8 Prapathakas',
+    estimatedVerses: '628 Sections',
+    primaryFocus: '"Tat Tvam Asi" (Thou Art That), salt-in-water dialogue, and Bhuma bliss.',
+    summary:
+      'One of the longest and richest Upanishads, home to the dialogues of Uddalaka and Shvetaketu, Satyakama Jabala, and Narada’s instruction by Sanatkumara.',
+    deitiesOrFigures: ['Uddalaka', 'Shvetaketu', 'Satyakama', 'Narada', 'Sanatkumara'],
+    linkedIds: ['samaveda', 'brihadaranyaka', 'narada-purana', 'bhagavad-gita'],
+    featuredSampleRef: 'Prapathaka 6, Khanda 8, Section 7 (Tat Tvam Asi)',
+    suggestedPrompts: [
+      'Explain the salt-in-water analogy for Shvetaketu',
+      'Tell the story of Satyakama Jabala and truthfulness',
+    ],
+  },
+  {
+    id: 'brihadaranyaka',
+    title: 'Brihadaranyaka Upanishad',
+    sanskrit: 'बृहदारण्यकोपनिषद्',
+    transliteration: 'Bṛhadāraṇyakopaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Shukla Yajurveda',
+    structure: '3 Kandas · 6 Adhyayas',
+    estimatedVerses: '435 Sections',
+    primaryFocus: 'Yajnavalkya’s debates with Gargi & Maitreyi, Neti Neti, and Asato Ma Sadgamaya.',
+    summary:
+      'The oldest and most expansive Upanishad, celebrating philosophical dialogue across genders and ranks, culminating in "Aham Brahmasmi" and the universal prayer from untruth to truth.',
+    deitiesOrFigures: ['Yajnavalkya', 'Gargi', 'Maitreyi', 'Janaka'],
+    linkedIds: ['yajurveda', 'rigveda', 'chandogya', 'brahma-sutras'],
+    featuredSampleRef: 'Adhyaya 1, Brahmana 3, Mantra 28 (Asato Ma Sadgamaya)',
+    suggestedPrompts: [
+      'Explain Yajnavalkya’s dialogue with Maitreyi',
+      'What does "Neti Neti" mean?',
+      'Describe Gargi’s philosophical debate at King Janaka’s court',
+    ],
+  },
+  {
+    id: 'shvetashvatara',
+    title: 'Shvetashvatara Upanishad',
+    sanskrit: 'श्वेताश्वतरोपनिषद्',
+    transliteration: 'Śvetāśvataropaniṣad',
+    layer: 'upanishads',
+    categoryLabel: 'Mukhya Upanishad',
+    tradition: 'Krishna Yajurveda',
+    structure: '6 Adhyayas',
+    estimatedVerses: '113 Verses',
+    primaryFocus: 'Synthesis of Sankhya, Yoga, Vedanta, and personal devotion (Bhakti).',
+    summary:
+      'Bridges impersonal non-dualism and personal devotion to Rudra-Shiva, introducing early formulations of Prakriti, Maya, Yoga practice, and supreme devotion.',
+    deitiesOrFigures: ['Rudra-Shiva', 'Shvetashvatara', 'Kapila'],
+    linkedIds: ['shiva-purana', 'yoga-sutras', 'sankhya-karika', 'bhagavad-gita'],
+    featuredSampleRef: 'Adhyaya 2 (Posture & Dhyana Yoga)',
+    suggestedPrompts: [
+      'How does Shvetashvatara unite Yoga and Bhakti?',
+      'What is Maya in Shvetashvatara Upanishad?',
+    ],
+  },
+
+  // ── LAYER 3: ITIHASAS & CORE DIALOGUES (4) ──────────────────────────
+  {
+    id: 'ramayana',
+    title: 'Valmiki Ramayana',
+    sanskrit: 'रामायणम्',
+    transliteration: 'Vālmīki Rāmāyaṇam',
+    layer: 'itihasas',
+    categoryLabel: 'Itihasa · Adi Kavya',
+    tradition: 'Sage Valmiki',
+    structure: '7 Kandas · ~500 Sargas',
+    estimatedVerses: '~24,000 Shlokas',
+    primaryFocus: 'Dharma in relationships, courage, duty, devotion, and ideal leadership.',
+    summary:
+      'India’s first ornate epic poem, following Rama, Sita, Lakshmana, and Hanuman through exile, loyalty, ethical restraint, and the triumph of dharma over hubris.',
+    deitiesOrFigures: ['Rama', 'Sita', 'Hanuman', 'Lakshmana', 'Valmiki', 'Bharata'],
+    linkedIds: ['ramcharitmanas', 'mahabharata', 'yoga-vasistha', 'vishnu-purana'],
+    featuredSampleRef: 'Yuddha Kanda / Sundara Kanda',
+    suggestedPrompts: [
+      'Outline all 7 Kandas of the Valmiki Ramayana',
+      'What makes Hanuman an emblem of devotion and intellect?',
+      'Compare Rama’s dharma in Ayodhya and Aranya Kanda',
+    ],
+  },
+  {
+    id: 'mahabharata',
+    title: 'Mahabharata',
+    sanskrit: 'महाभारतम्',
+    transliteration: 'Mahābhāratam',
+    layer: 'itihasas',
+    categoryLabel: 'Itihasa · Panchama Veda',
+    tradition: 'Krishna Dvaipayana Vyasa',
+    structure: '18 Parvas',
+    estimatedVerses: '~100,000 Shlokas',
+    primaryFocus: 'Moral complexity of dharma, justice, war, politics, and liberation.',
+    summary:
+      'The world’s longest epic, chronicling the Kurukshetra conflict alongside treatises like the Bhagavad Gita, Vidura Niti, Yaksha Prashna, and Bhishma’s Shanti Parva.',
+    deitiesOrFigures: ['Krishna', 'Arjuna', 'Yudhishthira', 'Bhishma', 'Draupadi', 'Vyasa'],
+    linkedIds: ['bhagavad-gita', 'bhagavata-purana', 'ramayana', 'arthashastra'],
+    featuredSampleRef: 'Vana Parva (Yaksha Prashna)',
+    suggestedPrompts: [
+      'Summarize the 18 Parvas of the Mahabharata',
+      'What are the key questions in the Yaksha Prashna?',
+      'Key leadership lessons from Vidura Niti',
+    ],
+  },
+  {
+    id: 'bhagavad-gita',
+    title: 'Bhagavad Gita',
+    sanskrit: 'श्रीमद्भगवद्गीता',
+    transliteration: 'Bhagavad Gītā',
+    layer: 'itihasas',
+    categoryLabel: 'Smriti · Prasthana Trayi',
+    tradition: 'Mahabharata · Bhishma Parva',
+    structure: '18 Adhyayas',
+    estimatedVerses: '700 Shlokas',
+    primaryFocus: 'Karma Yoga, Bhakti Yoga, Jnana Yoga, equanimity, and selfless action.',
+    summary:
+      'A radiant dialogue on the battlefield between Sri Krishna and Arjuna synthesizing Upanishadic wisdom, Sankhya insight, disciplined action, and wholehearted devotion.',
+    deitiesOrFigures: ['Krishna', 'Arjuna', 'Sanjaya', 'Vyasa'],
+    linkedIds: ['mahabharata', 'isha', 'katha', 'yoga-sutras', 'brahma-sutras', 'bhagavata-purana'],
+    featuredSampleRef: 'Chapter 2, Verse 47 (Karmanye Vadhikaraste)',
+    suggestedPrompts: [
+      'Explain Chapter 2, Verse 47 in depth',
+      'Compare Karma, Bhakti, and Jnana Yoga in the Gita',
+      'What is a Sthitaprajna (steady-minded person)?',
+    ],
+  },
+  {
+    id: 'yoga-vasistha',
+    title: 'Yoga Vasistha',
+    sanskrit: 'योगवासिष्ठः',
+    transliteration: 'Yoga Vāsiṣṭhaḥ',
+    layer: 'itihasas',
+    categoryLabel: 'Advaita Dialogue',
+    tradition: 'Sage Vasistha to Rama',
+    structure: '6 Prakaranas',
+    estimatedVerses: '~29,000 Shlokas',
+    primaryFocus: 'Nature of mind, self-effort vs fate, and waking from illusion through inquiry.',
+    summary:
+      'A poetic philosophical dialogue in which Sage Vasistha counsels young Prince Rama on existential inquiry, creative willpower (purushartha), and serene awareness.',
+    deitiesOrFigures: ['Vasistha', 'Rama', 'Vishvamitra'],
+    linkedIds: ['ramayana', 'ashtavakra-gita', 'mandukya', 'vivekachudamani'],
+    featuredSampleRef: 'Mumukshu Vyavahara (On Self-Effort)',
+    suggestedPrompts: [
+      'What does Yoga Vasistha teach about fate vs self-effort?',
+      'Outline the six Prakaranas of Yoga Vasistha',
+    ],
+  },
+
+  // ── LAYER 4: ALL 18 MAHAPURANAS (18) ────────────────────────────────
+  {
+    id: 'vishnu-purana',
+    title: 'Vishnu Purana',
+    sanskrit: 'विष्णुपुराणम्',
+    transliteration: 'Viṣṇu Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Sattvic',
+    tradition: 'Sage Parashara',
+    structure: '6 Amshas',
+    estimatedVerses: '~23,000 Shlokas (traditional)',
+    primaryFocus: 'Cosmology, cosmic time cycles, Prahlada, Dhruva, and Krishna’s life.',
+    summary:
+      'A foundational Vaishnava Purana meeting all five classical Purana hallmarks (panchalakshana), celebrated for its poetic cosmology and the story of Prahlada.',
+    deitiesOrFigures: ['Vishnu', 'Parashara', 'Prahlada', 'Dhruva', 'Krishna'],
+    linkedIds: ['bhagavata-purana', 'ramayana', 'padma-purana'],
+    featuredSampleRef: 'Amsha 1 (Cosmic Cycles & Dhruva)',
+    suggestedPrompts: [
+      'What are the five hallmarks (Panchalakshana) of a Purana?',
+      'Tell the core lesson of Prahlada in Vishnu Purana',
+    ],
+  },
+  {
+    id: 'bhagavata-purana',
+    title: 'Srimad Bhagavatam',
+    sanskrit: 'श्रीमद्भागवतपुराणम्',
+    transliteration: 'Bhāgavata Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Sattvic',
+    tradition: 'Vyasa · Shuka to Parikshit',
+    structure: '12 Skandhas · 335 Adhyayas',
+    estimatedVerses: '~18,000 Shlokas',
+    primaryFocus: 'Ninefold devotion (Navadha Bhakti), Dashavatara, and the lila of Sri Krishna.',
+    summary:
+      'Revered as the ripened fruit of the Vedic tree, interweaving philosophical Vedanta with luminous narratives of Prahlada, Gajendra, Dhruva, and Krishna’s Tenth Canto.',
+    deitiesOrFigures: ['Krishna', 'Shuka', 'Parikshit', 'Prahlada', 'Uddhava', 'Radha'],
+    linkedIds: ['bhagavad-gita', 'vishnu-purana', 'mahabharata', 'narada-purana'],
+    featuredSampleRef: 'Skandha 11 (Uddhava Gita)',
+    suggestedPrompts: [
+      'Explain the nine limbs of Navadha Bhakti',
+      'Summarize the Uddhava Gita in Skandha 11',
+      'List all 12 Skandhas of Srimad Bhagavatam',
+    ],
+  },
+  {
+    id: 'narada-purana',
+    title: 'Narada Purana',
+    sanskrit: 'नारदपुराणम्',
+    transliteration: 'Nārada Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Sattvic',
+    tradition: 'Sanaka Brothers to Narada',
+    structure: 'Purva & Uttara Bhaga',
+    estimatedVerses: '~25,000 Shlokas',
+    primaryFocus: 'Overview of all 18 Puranas, Vedangas, sacred geography, and devotion.',
+    summary:
+      'An encyclopedic Purana summarizing the contents of the other Mahapuranas alongside guidance on Vedangas, astronomy, grammar, music, and devotional observances.',
+    deitiesOrFigures: ['Narada', 'Sanatkumara', 'Vishnu', 'Suta'],
+    linkedIds: ['bhagavata-purana', 'chandogya', 'vishnu-purana'],
+    featuredSampleRef: 'Purva Bhaga (Summary of Puranas)',
+    suggestedPrompts: [
+      'How does Narada Purana summarize the 18 Mahapuranas?',
+      'What are the six Vedangas described here?',
+    ],
+  },
+  {
+    id: 'garuda-purana',
+    title: 'Garuda Purana',
+    sanskrit: 'गरुडपुराणम्',
+    transliteration: 'Garuḍa Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Sattvic',
+    tradition: 'Vishnu to Garuda',
+    structure: 'Achara, Preta & Brahma Kandas',
+    estimatedVerses: '~19,000 Shlokas',
+    primaryFocus: 'Ethical living, karma, afterlife journey, gemology, Ayurveda, and liberation.',
+    summary:
+      'Far broader than its famous funerary chapters, the Garuda Purana is a wide encyclopedic dialogue covering ethics, grammar, medicine, gemology, and liberation.',
+    deitiesOrFigures: ['Garuda', 'Vishnu', 'Yama'],
+    linkedIds: ['katha', 'charaka-samhita', 'vishnu-purana'],
+    featuredSampleRef: 'Achara Kanda (Ethics & Knowledge)',
+    suggestedPrompts: [
+      'What topics besides afterlife does Garuda Purana cover?',
+      'Summarize the core ethical teachings on karma',
+    ],
+  },
+  {
+    id: 'padma-purana',
+    title: 'Padma Purana',
+    sanskrit: 'पद्मपुराणम्',
+    transliteration: 'Padma Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Sattvic',
+    tradition: 'Vishnu / Brahma',
+    structure: '5–6 Khandas',
+    estimatedVerses: '~55,000 Shlokas',
+    primaryFocus: 'Creation from the cosmic lotus, pilgrimage, dharma, and stories of Shiva & Vishnu.',
+    summary:
+      'Second longest of the Mahapuranas, named for the cosmic lotus at creation, rich with pilgrimage geography, flora stewardship, Gita Mahatmya, and inter-deity harmony.',
+    deitiesOrFigures: ['Vishnu', 'Brahma', 'Lakshmi', 'Shiva', 'Rama'],
+    linkedIds: ['vishnu-purana', 'bhagavad-gita', 'ramayana'],
+    featuredSampleRef: 'Uttara Khanda (Gita Mahatmya)',
+    suggestedPrompts: [
+      'Outline the Khandas of Padma Purana',
+      'What is the Gita Mahatmya in Padma Purana?',
+    ],
+  },
+  {
+    id: 'varaha-purana',
+    title: 'Varaha Purana',
+    sanskrit: 'वराहपुराणम्',
+    transliteration: 'Varāha Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Sattvic',
+    tradition: 'Varaha to Prithvi',
+    structure: '217–218 Adhyayas',
+    estimatedVerses: '~24,000 Shlokas',
+    primaryFocus: 'Dialogue of Vishnu’s Boar avatar with Earth on cosmology, vows, and Mathura.',
+    summary:
+      'Relates the rescue of the Earth and unfolds ecological respect, charitable vows, sacred sites around Mathura and Vrindavan, and teachings on inner steadiness.',
+    deitiesOrFigures: ['Varaha', 'Prithvi', 'Vishnu', 'Nachiketa'],
+    linkedIds: ['vishnu-purana', 'matsya-purana', 'atharvaveda'],
+    featuredSampleRef: 'Dialogue of Varaha & Bhudevi',
+    suggestedPrompts: [
+      'Why does Varaha converse with Bhudevi (Earth)?',
+      'Key ethical observances in Varaha Purana',
+    ],
+  },
+  {
+    id: 'brahma-purana',
+    title: 'Brahma Purana',
+    sanskrit: 'ब्रह्मपुराणम्',
+    transliteration: 'Brahma Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Adi Purana',
+    tradition: 'Brahma to Daksha',
+    structure: '245 Adhyayas',
+    estimatedVerses: '~10,000–24,000 Shlokas',
+    primaryFocus: 'Creation, sacred rivers (Godavari), Konark, Puri, and Yoga & Sankhya.',
+    summary:
+      'Traditionally placed first in the list of Mahapuranas (Adi Purana), integrating early cosmology with vivid guides to Odisha’s sacred sites, rivers, and Sankhya-Yoga.',
+    deitiesOrFigures: ['Brahma', 'Vishnu', 'Surya', 'Shiva', 'Jagannatha'],
+    linkedIds: ['padma-purana', 'sankhya-karika', 'brahmanda-purana'],
+    featuredSampleRef: 'Purva Bhaga (Creation & Sacred Geography)',
+    suggestedPrompts: [
+      'Why is Brahma Purana called the Adi Purana?',
+      'Which sacred sites does Brahma Purana describe?',
+    ],
+  },
+  {
+    id: 'brahmanda-purana',
+    title: 'Brahmanda Purana',
+    sanskrit: 'ब्रह्माण्डपुराणम्',
+    transliteration: 'Brahmāṇḍa Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Rajasic',
+    tradition: 'Cosmic Egg lineage',
+    structure: '3 Bhagas · 4 Padas',
+    estimatedVerses: '~12,000 Shlokas',
+    primaryFocus: 'Cosmic egg architecture, Adhyatma Ramayana, and Lalita Sahasranama.',
+    summary:
+      'Explores vast astronomical cosmology alongside two crown-jewel texts embedded in its tradition: the spiritual Adhyatma Ramayana and the luminous Lalita Sahasranama.',
+    deitiesOrFigures: ['Brahma', 'Lalita Tripurasundari', 'Parashurama', 'Rama'],
+    linkedIds: ['devi-mahatmya', 'ramayana', 'markandeya-purana'],
+    featuredSampleRef: 'Lalita Sahasranama (Uttara Bhaga)',
+    suggestedPrompts: [
+      'Explain the significance of Lalita Sahasranama',
+      'What is the Adhyatma Ramayana?',
+    ],
+  },
+  {
+    id: 'brahmavaivarta-purana',
+    title: 'Brahmavaivarta Purana',
+    sanskrit: 'ब्रह्मवैवर्तपुराणम्',
+    transliteration: 'Brahmavaivarta Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Rajasic',
+    tradition: 'Transformation of Brahman',
+    structure: '4 Khandas',
+    estimatedVerses: '~18,000 Shlokas',
+    primaryFocus: 'Prakriti, Ganesha, Radha-Krishna devotion, and the creative cosmos.',
+    summary:
+      'Organizes reality around four sections—Brahma, Prakriti, Ganesha, and Krishna Janma Khanda—giving a prominent philosophical role to feminine creative power (Prakriti).',
+    deitiesOrFigures: ['Radha', 'Krishna', 'Ganesha', 'Prakriti', 'Saraswati'],
+    linkedIds: ['bhagavata-purana', 'devi-mahatmya', 'brahma-purana'],
+    featuredSampleRef: 'Prakriti Khanda',
+    suggestedPrompts: [
+      'How does Brahmavaivarta Purana depict Prakriti?',
+      'Outline its four Khandas',
+    ],
+  },
+  {
+    id: 'markandeya-purana',
+    title: 'Markandeya Purana',
+    sanskrit: 'मार्कण्डेयपुराणम्',
+    transliteration: 'Mārkaṇḍeya Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Rajasic',
+    tradition: 'Sage Markandeya & Jaimini',
+    structure: '137 Adhyayas',
+    estimatedVerses: '~9,000 Shlokas',
+    primaryFocus: 'Philosophical questions left in the Mahabharata and the Devi Mahatmya.',
+    summary:
+      'One of the earliest surviving Puranas, famed for resolving four ethical riddles of the Mahabharata and housing the beloved 700-verse Devi Mahatmya (Durga Saptashati).',
+    deitiesOrFigures: ['Durga / Chandika', 'Markandeya', 'Jaimini', 'Dattatreya'],
+    linkedIds: ['devi-mahatmya', 'mahabharata', 'kena'],
+    featuredSampleRef: 'Adhyayas 81–93 (Devi Mahatmya)',
+    suggestedPrompts: [
+      'What are Jaimini’s four questions to Markandeya?',
+      'How does Devi Mahatmya fit inside this Purana?',
+    ],
+  },
+  {
+    id: 'bhavishya-purana',
+    title: 'Bhavishya Purana',
+    sanskrit: 'भविष्यपुराणम्',
+    transliteration: 'Bhaviṣya Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Rajasic',
+    tradition: 'Surya & Manu tradition',
+    structure: '4 Parvas',
+    estimatedVerses: '~14,500 Shlokas',
+    primaryFocus: 'Calendar festivals, sun veneration, rituals, and reflections on future epochs.',
+    summary:
+      'Explores solar observances, temple festivals, moral duties, and evolving dynastic chronicles framed around prophecies of future ages (yugas).',
+    deitiesOrFigures: ['Surya', 'Manu', 'Brahma', 'Shiva'],
+    linkedIds: ['manusmriti', 'brahma-purana', 'matsya-purana'],
+    featuredSampleRef: 'Brahma Parva (Solar Traditions)',
+    suggestedPrompts: [
+      'Outline the four Parvas of Bhavishya Purana',
+      'What solar festivals and practices does it describe?',
+    ],
+  },
+  {
+    id: 'vamana-purana',
+    title: 'Vamana Purana',
+    sanskrit: 'वामनपुराणम्',
+    transliteration: 'Vāmana Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Rajasic',
+    tradition: 'Pulastya to Narada',
+    structure: '95 Adhyayas (critical ed.)',
+    estimatedVerses: '~10,000 Shlokas',
+    primaryFocus: 'Vamana avatar, King Bali’s generosity, Shiva-Parvati, and Kurukshetra lore.',
+    summary:
+      'Centers on Vishnu’s dwarf avatar measuring three steps across the cosmos—celebrating humility and generosity alongside harmonious legends of Shiva and Parvati.',
+    deitiesOrFigures: ['Vamana', 'Mahabali', 'Shiva', 'Parvati', 'Vishnu'],
+    linkedIds: ['vishnu-purana', 'shiva-purana', 'mahabharata'],
+    featuredSampleRef: 'Legend of Vamana & King Mahabali',
+    suggestedPrompts: [
+      'What is the deeper symbolism of Vamana’s three steps?',
+      'How does Vamana Purana honor both Shiva and Vishnu?',
+    ],
+  },
+  {
+    id: 'matsya-purana',
+    title: 'Matsya Purana',
+    sanskrit: 'मत्स्यपुराणम्',
+    transliteration: 'Matsya Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Tamasic',
+    tradition: 'Matsya to Manu',
+    structure: '291 Adhyayas',
+    estimatedVerses: '~14,000 Shlokas',
+    primaryFocus: 'The great flood & Manu, temple architecture (Vastu), iconography, and statecraft.',
+    summary:
+      'An early encyclopedic Purana opening with Vishnu’s fish avatar guiding Manu through the cosmic deluge, plus foundational chapters on temple architecture, sculpture, and kingship.',
+    deitiesOrFigures: ['Matsya', 'Manu', 'Shiva', 'Vishnu', 'Savitri'],
+    linkedIds: ['kurma-purana', 'varaha-purana', 'arthashastra'],
+    featuredSampleRef: 'Chapters 1–2 (Matsya & Manu)',
+    suggestedPrompts: [
+      'Summarize the story of Matsya and Manu',
+      'What does Matsya Purana teach about temple architecture?',
+    ],
+  },
+  {
+    id: 'kurma-purana',
+    title: 'Kurma Purana',
+    sanskrit: 'कूर्मपुराणम्',
+    transliteration: 'Kūrma Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Tamasic',
+    tradition: 'Kurma (Tortoise) avatar',
+    structure: 'Purva & Uttara Bhaga',
+    estimatedVerses: '~17,000 Shlokas',
+    primaryFocus: 'Churning of the ocean, Ishvara Gita, non-sectarian harmony, and yoga.',
+    summary:
+      'Notable for its balanced reverence for Vishnu, Shiva, and Devi, containing the philosophical Ishvara Gita on yoga, detachment, and knowledge.',
+    deitiesOrFigures: ['Kurma', 'Shiva', 'Vishnu', 'Lakshmi', 'Devi'],
+    linkedIds: ['shiva-purana', 'bhagavad-gita', 'matsya-purana'],
+    featuredSampleRef: 'Uttara Bhaga (Ishvara Gita)',
+    suggestedPrompts: [
+      'What is the Ishvara Gita inside the Kurma Purana?',
+      'How does Kurma Purana explain the Samudra Manthana?',
+    ],
+  },
+  {
+    id: 'linga-purana',
+    title: 'Linga Purana',
+    sanskrit: 'लिङ्गपुराणम्',
+    transliteration: 'Liṅga Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Tamasic',
+    tradition: 'Shaiva cosmology',
+    structure: 'Purva & Uttara Bhaga',
+    estimatedVerses: '~11,000 Shlokas',
+    primaryFocus: 'Symbolism of the pillar of light (Jyotirlinga), Shaiva yoga, and meditation.',
+    summary:
+      'Interprets the Linga not literally but as the boundless, formless pillar of luminous consciousness from which the cosmos emerges and into which it resolves.',
+    deitiesOrFigures: ['Shiva', 'Parvati', 'Vishnu', 'Brahma'],
+    linkedIds: ['shiva-purana', 'shvetashvatara', 'kurma-purana'],
+    featuredSampleRef: 'Purva Bhaga (Jyotirlinga Symbolism)',
+    suggestedPrompts: [
+      'Explain the pillar-of-light symbolism in Linga Purana',
+      'What Shaiva meditation practices are outlined here?',
+    ],
+  },
+  {
+    id: 'shiva-purana',
+    title: 'Shiva Purana',
+    sanskrit: 'शिवपुराणम्',
+    transliteration: 'Śiva Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Tamasic',
+    tradition: 'Shaiva Samhitas',
+    structure: '7 Samhitas',
+    estimatedVerses: '~24,000 Shlokas',
+    primaryFocus: 'Twelve Jyotirlingas, Shiva-Parvati, Rudraksha, Panchakshara mantra, and yoga.',
+    summary:
+      'A vast devotional and philosophical treasury honoring Shiva as supreme stillness and dynamic transformation, covering the twelve Jyotirlingas and the power of Om Namah Shivaya.',
+    deitiesOrFigures: ['Shiva', 'Parvati', 'Ganesha', 'Kartikeya', 'Nandi'],
+    linkedIds: ['linga-purana', 'shvetashvatara', 'yajurveda', 'hatha-yoga-pradipika'],
+    featuredSampleRef: 'Kotirudra Samhita (12 Jyotirlingas)',
+    suggestedPrompts: [
+      'List the 7 Samhitas of Shiva Purana',
+      'Explain the meaning of the Panchakshara mantra',
+      'Where are the twelve Jyotirlingas located?',
+    ],
+  },
+  {
+    id: 'skanda-purana',
+    title: 'Skanda Purana',
+    sanskrit: 'स्कन्दपुराणम्',
+    transliteration: 'Skanda Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Largest',
+    tradition: 'Kartikeya / Skanda',
+    structure: '7 Khandas',
+    estimatedVerses: '~81,000 Shlokas',
+    primaryFocus: 'Sacred geography of India (Kashi, Kedara, Prabhasa) and Guru Gita.',
+    summary:
+      'The largest of all Mahapuranas—an expansive tapestry of sacred geography, regional heritage, temple lore, pilgrimage traditions, and the celebrated Guru Gita.',
+    deitiesOrFigures: ['Kartikeya (Skanda)', 'Shiva', 'Parvati', 'Ganesha'],
+    linkedIds: ['shiva-purana', 'padma-purana', 'linga-purana'],
+    featuredSampleRef: 'Kashi Khanda & Guru Gita',
+    suggestedPrompts: [
+      'Outline the seven Khandas of Skanda Purana',
+      'What is the Guru Gita?',
+    ],
+  },
+  {
+    id: 'agni-purana',
+    title: 'Agni Purana',
+    sanskrit: 'अग्निपुराणम्',
+    transliteration: 'Agni Purāṇam',
+    layer: 'puranas',
+    categoryLabel: 'Mahapurana · Encyclopedia',
+    tradition: 'Agni to Vasistha',
+    structure: '383 Adhyayas',
+    estimatedVerses: '~15,400 Shlokas',
+    primaryFocus: 'Poetics, grammar, architecture, martial arts, medicine, astronomy, and yoga.',
+    summary:
+      'A celebrated ancient encyclopedia narrated by Agni, weaving theology with practical sciences including poetics, archery, governance, architecture, and Ayurveda.',
+    deitiesOrFigures: ['Agni', 'Vasistha', 'Vishnu', 'Shiva', 'Devi'],
+    linkedIds: ['rigveda', 'natyashastra', 'arthashastra', 'charaka-samhita'],
+    featuredSampleRef: 'Chapters on Poetics & Architecture',
+    suggestedPrompts: [
+      'List the major sciences covered in Agni Purana',
+      'What does Agni Purana teach about poetry and rhetoric?',
+    ],
+  },
+
+  // ── LAYER 5: GRANTHAS, DARSHANAS & SHASTRAS (14) ────────────────────
+  {
+    id: 'yoga-sutras',
+    title: 'Yoga Sutras',
+    sanskrit: 'योगसूत्राणि',
+    transliteration: 'Pātañjala Yogasūtrāṇi',
+    layer: 'granthas',
+    categoryLabel: 'Darshana · Yoga',
+    tradition: 'Maharshi Patanjali',
+    structure: '4 Padas · 196 Sutras',
+    estimatedVerses: '196 Aphorisms',
+    primaryFocus: 'Stilling mind fluctuations (chitta vritti) through Ashtanga Yoga.',
+    summary:
+      'The classical blueprint of meditative psychology, defining Yoga as quieting mental turbulence and charting the eightfold path from ethical conduct (Yama) to Samadhi.',
+    deitiesOrFigures: ['Patanjali', 'Ishvara', 'Purusha'],
+    linkedIds: ['sankhya-karika', 'bhagavad-gita', 'hatha-yoga-pradipika', 'katha'],
+    featuredSampleRef: 'Samadhi Pada, Sutra 1.2 (Yogash Chitta Vritti Nirodhah)',
+    suggestedPrompts: [
+      'Explain the 8 limbs (Ashtanga) of Patanjali’s Yoga',
+      'Deep dive into Sutras 1.1 to 1.4',
+      'What are the five Kleshas (afflictions)?',
+    ],
+  },
+  {
+    id: 'brahma-sutras',
+    title: 'Brahma Sutras',
+    sanskrit: 'ब्रह्मसूत्राणि',
+    transliteration: 'Brahmasūtrāṇi',
+    layer: 'granthas',
+    categoryLabel: 'Darshana · Vedanta',
+    tradition: 'Badarayana · Prasthana Trayi',
+    structure: '4 Adhyayas · 16 Padas',
+    estimatedVerses: '555 Sutras',
+    primaryFocus: 'Systematic synthesis of Upanishadic metaphysics into concise aphorisms.',
+    summary:
+      'One of the three pillars of Vedanta (alongside Upanishads and Bhagavad Gita), inspiring classic commentaries by Adi Shankara, Ramanuja, and Madhvacharya.',
+    deitiesOrFigures: ['Badarayana', 'Adi Shankara', 'Ramanuja', 'Madhvacharya'],
+    linkedIds: ['brihadaranyaka', 'chandogya', 'bhagavad-gita', 'vivekachudamani'],
+    featuredSampleRef: 'Adhyaya 1, Pada 1, Sutra 1 (Athato Brahmajijnasa)',
+    suggestedPrompts: [
+      'How do Shankara, Ramanuja, and Madhva interpret the Brahma Sutras?',
+      'Explain the four Adhyayas of Brahma Sutras',
+    ],
+  },
+  {
+    id: 'sankhya-karika',
+    title: 'Sankhya Karika',
+    sanskrit: 'सांख्यकारिका',
+    transliteration: 'Sāṁkhyakārikā',
+    layer: 'granthas',
+    categoryLabel: 'Darshana · Sankhya',
+    tradition: 'Ishvarakrishna · Kapila',
+    structure: '72–73 Verses',
+    estimatedVerses: '72 Karikas',
+    primaryFocus: 'Twenty-five tattvas distinguishing witnessing Purusha from dynamic Prakriti.',
+    summary:
+      'The clearest surviving classic of Sankhya philosophy, analyzing suffering, the three gunas (sattva, rajas, tamas), and how clear discernment liberates consciousness.',
+    deitiesOrFigures: ['Kapila', 'Ishvarakrishna', 'Purusha', 'Prakriti'],
+    linkedIds: ['yoga-sutras', 'shvetashvatara', 'bhagavad-gita'],
+    featuredSampleRef: 'Karika 1–3 (Threefold Suffering)',
+    suggestedPrompts: [
+      'Map the 25 Tattvas of Sankhya',
+      'How do Sattva, Rajas, and Tamas interact?',
+    ],
+  },
+  {
+    id: 'ashtavakra-gita',
+    title: 'Ashtavakra Gita',
+    sanskrit: 'अष्टावक्रगीता',
+    transliteration: 'Aṣṭāvakragītā',
+    layer: 'granthas',
+    categoryLabel: 'Advaita Grantha',
+    tradition: 'Ashtavakra & King Janaka',
+    structure: '20 Chapters',
+    estimatedVerses: '298 Verses',
+    primaryFocus: 'Radical immediacy of non-dual awareness, freedom, and inner witness.',
+    summary:
+      'A razor-sharp dialogue between Sage Ashtavakra and King Janaka stripping away every mental construct to point directly to present, unbound awareness.',
+    deitiesOrFigures: ['Ashtavakra', 'King Janaka'],
+    linkedIds: ['mandukya', 'yoga-vasistha', 'vivekachudamani', 'isha'],
+    featuredSampleRef: 'Chapter 1, Verse 11 (Free Already)',
+    suggestedPrompts: [
+      'Compare Ashtavakra Gita with the Bhagavad Gita',
+      'Explain Chapter 1 of Ashtavakra Gita',
+    ],
+  },
+  {
+    id: 'devi-mahatmya',
+    title: 'Devi Mahatmya',
+    sanskrit: 'देवीमाहात्म्यम्',
+    transliteration: 'Devī Māhātmyam',
+    layer: 'granthas',
+    categoryLabel: 'Shakta Grantha',
+    tradition: 'Markandeya Purana (Ch. 81–93)',
+    structure: '3 Charitas · 13 Chapters',
+    estimatedVerses: '700 Shlokas',
+    primaryFocus: 'Divine feminine (Shakti) overcoming ego, anger, and delusion.',
+    summary:
+      'Also called Durga Saptashati or Chandi Patha, celebrating the supreme reality as Shakti—manifesting as Mahakali, Mahalakshmi, and Mahasaraswati.',
+    deitiesOrFigures: ['Durga', 'Mahakali', 'Mahalakshmi', 'Mahasaraswati'],
+    linkedIds: ['markandeya-purana', 'brahmanda-purana', 'kena'],
+    featuredSampleRef: 'Chapter 11 (Ya Devi Sarvabhuteshu)',
+    suggestedPrompts: [
+      'Explain the inner symbolism of Mahishasura, Shumbha, and Nishumbha',
+      'Meaning of "Ya Devi Sarvabhuteshu"',
+    ],
+  },
+  {
+    id: 'hatha-yoga-pradipika',
+    title: 'Hatha Yoga Pradipika',
+    sanskrit: 'हठयोगप्रदीपिका',
+    transliteration: 'Haṭhayogapradīpikā',
+    layer: 'granthas',
+    categoryLabel: 'Yoga Grantha',
+    tradition: 'Swami Swatmarama',
+    structure: '4 Upadeshas',
+    estimatedVerses: '389 Verses',
+    primaryFocus: 'Asana, pranayama, mudras, bandhas, nadis, and preparation for Raja Yoga.',
+    summary:
+      'The classic 15th-century manual of Hatha Yoga, emphasizing balance of solar (ha) and lunar (tha) energies through breath, posture, purification, and inner sound (nada).',
+    deitiesOrFigures: ['Swatmarama', 'Matsyendranath', 'Gorakhnath', 'Shiva'],
+    linkedIds: ['yoga-sutras', 'prashna', 'shiva-purana'],
+    featuredSampleRef: 'Upadesha 2 (Pranayama & Mind)',
+    suggestedPrompts: [
+      'Explain the link between breath and mind in Hatha Yoga Pradipika',
+      'Summarize all four Upadeshas',
+    ],
+  },
+  {
+    id: 'ramcharitmanas',
+    title: 'Ramcharitmanas',
+    sanskrit: 'रामचरितमानस',
+    transliteration: 'Rāmcaritmānas',
+    layer: 'granthas',
+    categoryLabel: 'Bhakti Grantha · Awadhi',
+    tradition: 'Goswami Tulsidas',
+    structure: '7 Kandas (Chaupai & Doha)',
+    estimatedVerses: '~12,800 Lines',
+    primaryFocus: 'Devotional retelling of Rama’s lake of deeds in luminous Awadhi verse.',
+    summary:
+      'A beloved spiritual masterpiece composed by Tulsidas in Awadhi, making the wisdom of the Vedas, Upanishads, and Ramayana accessible through heartfelt melody and verse.',
+    deitiesOrFigures: ['Rama', 'Sita', 'Hanuman', 'Tulsidas', 'Shiva'],
+    linkedIds: ['ramayana', 'bhagavad-gita', 'bhagavata-purana'],
+    featuredSampleRef: 'Sundara Kanda (Opening Invocation)',
+    suggestedPrompts: [
+      'Compare Ramcharitmanas with Valmiki Ramayana',
+      'Key life lessons from Sundara Kanda',
+    ],
+  },
+  {
+    id: 'vivekachudamani',
+    title: 'Vivekachudamani',
+    sanskrit: 'विवेकचूडामणिः',
+    transliteration: 'Vivekacūḍāmaṇiḥ',
+    layer: 'granthas',
+    categoryLabel: 'Advaita Grantha',
+    tradition: 'Attributed to Adi Shankara',
+    structure: 'Continuous Dialogue',
+    estimatedVerses: '580 Verses',
+    primaryFocus: 'Discernment between the real and transient, and fourfold qualification.',
+    summary:
+      'Translating to "Crest-Jewel of Discrimination", this lucid handbook guides seekers through viveka (discernment), vairagya (dispassion), and direct self-knowledge.',
+    deitiesOrFigures: ['Adi Shankara', 'Guru', 'Shishya'],
+    linkedIds: ['brahma-sutras', 'mandukya', 'ashtavakra-gita', 'yoga-vasistha'],
+    featuredSampleRef: 'Verse 18–21 (Fourfold Qualification)',
+    suggestedPrompts: [
+      'What is Sadhana Chatushtaya (the four qualifications)?',
+      'Explain the rope-and-snake analogy in Advaita',
+    ],
+  },
+  {
+    id: 'manusmriti',
+    title: 'Manusmriti',
+    sanskrit: 'मनुस्मृतिः',
+    transliteration: 'Manusmṛtiḥ',
+    layer: 'granthas',
+    categoryLabel: 'Dharmashastra',
+    tradition: 'Historical Legal Text',
+    structure: '12 Adhyayas',
+    estimatedVerses: '~2,694 Verses',
+    primaryFocus: 'Ancient social codes, ten virtues of dharma, and historical jurisprudence.',
+    summary:
+      'A widely studied and historically debated ancient Dharmashastra compiling social customs, governance norms, and the ten universal virtues of dharma (patience, forgiveness, honesty, and non-stealing).',
+    deitiesOrFigures: ['Manu', 'Bhrigu'],
+    linkedIds: ['arthashastra', 'bhavishya-purana', 'mahabharata'],
+    featuredSampleRef: 'Chapter 6, Verse 92 (Ten Marks of Dharma)',
+    suggestedPrompts: [
+      'What are the ten universal marks of Dharma in Chapter 6.92?',
+      'Historical context and scholarly debates around Manusmriti',
+    ],
+  },
+  {
+    id: 'arthashastra',
+    title: 'Arthashastra',
+    sanskrit: 'अर्थशास्त्रम्',
+    transliteration: 'Arthaśāstram',
+    layer: 'granthas',
+    categoryLabel: 'Shastra · Statecraft',
+    tradition: 'Kautilya (Chanakya)',
+    structure: '15 Adhikaranas',
+    estimatedVerses: '~6,000 Sutras',
+    primaryFocus: 'Economics, public administration, diplomacy, ethics, and governance.',
+    summary:
+      'A remarkably modern treatise on governance and economics declaring that the happiness of the ruler lies in the happiness and welfare of the citizens.',
+    deitiesOrFigures: ['Kautilya (Chanakya)', 'Chandragupta'],
+    linkedIds: ['mahabharata', 'matsya-purana', 'agni-purana', 'manusmriti'],
+    featuredSampleRef: 'Book 1, Chapter 19 (Citizen Welfare)',
+    suggestedPrompts: [
+      'Explain the Saptanga theory of the state',
+      'What is Kautilya’s rule on leader welfare and ethics?',
+    ],
+  },
+  {
+    id: 'charaka-samhita',
+    title: 'Charaka Samhita',
+    sanskrit: 'चरकसंहिता',
+    transliteration: 'Caraka Saṁhitā',
+    layer: 'granthas',
+    categoryLabel: 'Ayurveda · Medicine',
+    tradition: 'Atreya & Charaka',
+    structure: '8 Sthanas · 120 Adhyayas',
+    estimatedVerses: '~12,000 Verses & Prose',
+    primaryFocus: 'Internal medicine, tridosha balance, preventive lifestyle, and medical ethics.',
+    summary:
+      'One of the foundational treatises of Ayurveda, uniting anatomy, nutrition, seasonal regimens, pharmacology, and a humane physician’s oath.',
+    deitiesOrFigures: ['Charaka', 'Atreya', 'Dhanvantari'],
+    linkedIds: ['sushruta-samhita', 'atharvaveda', 'taittiriya', 'garuda-purana'],
+    featuredSampleRef: 'Sutra Sthana (Daily & Seasonal Regimens)',
+    suggestedPrompts: [
+      'Explain Vata, Pitta, and Kapha according to Charaka',
+      'What are the core duties of a physician in Charaka Samhita?',
+    ],
+  },
+  {
+    id: 'sushruta-samhita',
+    title: 'Sushruta Samhita',
+    sanskrit: 'सुश्रुतसंहिता',
+    transliteration: 'Suśruta Saṁhitā',
+    layer: 'granthas',
+    categoryLabel: 'Ayurveda · Surgery',
+    tradition: 'Acharya Sushruta',
+    structure: '6 Sthanas · 186 Adhyayas',
+    estimatedVerses: 'Surgical Treatise',
+    primaryFocus: 'Surgical instruments, reconstructive procedures, anatomy, and holistic health.',
+    summary:
+      'Celebrated worldwide as a pioneering ancient surgical encyclopedia describing over 120 instruments, 300 procedures, and a holistic definition of health (Swasthya).',
+    deitiesOrFigures: ['Sushruta', 'Dhanvantari'],
+    linkedIds: ['charaka-samhita', 'atharvaveda', 'agni-purana'],
+    featuredSampleRef: 'Sutra Sthana 15.41 (Definition of Health)',
+    suggestedPrompts: [
+      'Explain Sushruta’s holistic definition of health',
+      'Which surgical instruments and training methods did Sushruta describe?',
+    ],
+  },
+  {
+    id: 'natyashastra',
+    title: 'Natyashastra',
+    sanskrit: 'नाट्यशास्त्रम्',
+    transliteration: 'Nāṭyaśāstram',
+    layer: 'granthas',
+    categoryLabel: 'Shastra · Performing Arts',
+    tradition: 'Bharata Muni',
+    structure: '36 Adhyayas',
+    estimatedVerses: '~6,000 Verses',
+    primaryFocus: 'Drama, dance, music theory, acoustics, and the nine aesthetic moods (Rasas).',
+    summary:
+      'The encyclopedic foundation of Indian classical theatre, dance, and music—introducing Rasa theory, hand gestures (mudras), stage design, and emotional resonance.',
+    deitiesOrFigures: ['Bharata Muni', 'Brahma', 'Shiva (Nataraja)'],
+    linkedIds: ['samaveda', 'agni-purana', 'tirukkural'],
+    featuredSampleRef: 'Chapter 6 (Rasa Sutra)',
+    suggestedPrompts: [
+      'Explain the Rasa theory and the Navarasas',
+      'How does Natyashastra link back to the Vedas?',
+    ],
+  },
+  {
+    id: 'tirukkural',
+    title: 'Tirukkural',
+    sanskrit: 'तिरुक्कुरळ्',
+    transliteration: 'Tirukkuṟaḷ (Tamil Classic)',
+    layer: 'granthas',
+    categoryLabel: 'Classical Grantha · Tamil',
+    tradition: 'Thiruvalluvar',
+    structure: '3 Books · 133 Chapters',
+    estimatedVerses: '1,330 Couplets',
+    primaryFocus: 'Universal ethics (Aram), wealth & governance (Porul), and love (Inbam).',
+    summary:
+      'A revered classical Tamil masterpiece offering timeless couplets on compassion, truthfulness, friendship, civic leadership, and inner steadiness.',
+    deitiesOrFigures: ['Thiruvalluvar'],
+    linkedIds: ['arthashastra', 'bhagavad-gita', 'natyashastra'],
+    featuredSampleRef: 'Book 1 (Aram — Virtue & Truthfulness)',
+    suggestedPrompts: [
+      'Share key Tirukkural couplets on leadership and ethics',
+      'Compare Tirukkural’s Aram, Porul, Inbam to Purusharthas',
+    ],
+  },
+];
+
+export const SCRIPTURE_MAP: Record<string, ScriptureNode> = SCRIPTURE_CANON.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<string, ScriptureNode>
+);
+
+export const SAMPLE_ARCHIVE_QUERIES = [
+  'Gita chapter 2 shloka 47 simple matlab batao',
+  'What is the main difference between Vedas, Upanishads, and Puranas?',
+  'Shiv Puran mein 12 Jyotirlinga kaun se hain?',
+  'Mandukya Upanishad ke 4 states simple language mein samjhao',
+  'Give me a Sanskrit shloka for inner peace with simple Hindi and English meaning',
+];
+
+function normalizeForSearch(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/ee/g, 'i')
+    .replace(/oo/g, 'u')
+    .replace(/sh/g, 's')
+    .replace(/bh/g, 'b')
+    .replace(/ph/g, 'f')
+    .replace(/th/g, 't')
+    .replace(/dh/g, 'd')
+    .replace(/kh/g, 'k')
+    .replace(/gh/g, 'g')
+    .replace(/chh/g, 'ch')
+    .replace(/a\b/g, '')
+    .replace(/[^a-z0-9\u0900-\u097f\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function matchesScriptureSearch(item: ScriptureNode, rawQuery: string): boolean {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return true;
+
+  const directMatch =
+    item.title.toLowerCase().includes(q) ||
+    item.sanskrit.includes(rawQuery.trim()) ||
+    item.transliteration.toLowerCase().includes(q) ||
+    item.categoryLabel.toLowerCase().includes(q) ||
+    item.primaryFocus.toLowerCase().includes(q) ||
+    item.tradition.toLowerCase().includes(q) ||
+    item.deitiesOrFigures.some((d) => d.toLowerCase().includes(q));
+
+  if (directMatch) return true;
+
+  // Hinglish phonetic fallback (e.g. "geeta" -> Gita, "ramayan" -> Ramayana, "shiv puran" -> Shiva Purana)
+  const normQ = normalizeForSearch(q);
+  if (!normQ) return false;
+  const hay = normalizeForSearch(
+    `${item.title} ${item.transliteration} ${item.categoryLabel} ${item.tradition} ${item.deitiesOrFigures.join(' ')}`
+  );
+  return normQ.split(' ').every((token) => hay.includes(token));
+}

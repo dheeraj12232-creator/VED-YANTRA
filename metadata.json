@@ -1,0 +1,6 @@
+{
+  "name": "Ved Yantra",
+  "description": "An interactive 3D holographic observatory to explore the Vedas, Upanishads, Puranas, Itihasas, and Granthas with live verse inspection, commentaries, and cross-text comparisons.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

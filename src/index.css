@@ -1,0 +1,471 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-editorial: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
+  --font-sanskrit: "Noto Serif Devanagari", "Cormorant Garamond", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: #050811;
+    color: #e6ecf5;
+    font-family: var(--font-display);
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #e8b04b;
+    outline-offset: 2px;
+  }
+}
+
+.font-sanskrit {
+  font-family: var(--font-sanskrit);
+  line-height: 1.85;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.headline-balance {
+  text-wrap: balance;
+}
+
+/* Clean custom range slider styled like optical dial */
+input[type="range"].holo-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.28);
+  cursor: pointer;
+}
+
+input[type="range"].holo-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #e8b04b;
+  border: 2px solid #080e1b;
+  box-shadow: 0 0 0 1px rgba(232, 176, 75, 0.65);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].holo-range::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+input[type="range"].holo-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #e8b04b;
+  border: 2px solid #080e1b;
+  box-shadow: 0 0 0 1px rgba(232, 176, 75, 0.65);
+}
+
+/* Subtle custom scrollbars for drawers and canon panels */
+.holo-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.holo-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.holo-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.26);
+  border-radius: 9999px;
+}
+
+.holo-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 176, 75, 0.5);
+}
+
+/* Smooth holographic animations (compositor-only transform & opacity) */
+@keyframes holo-orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes holo-orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes holo-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes holo-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes holo-ring-expand {
+  0% {
+    transform: scale(0.78);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes holo-scan-sweep {
+  0% {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(210%);
+    opacity: 0;
+  }
+}
+
+@keyframes holo-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.holo-orbit-cw {
+  transform-origin: center;
+  animation: holo-orbit-cw 18s linear infinite;
+}
+
+.holo-orbit-ccw {
+  transform-origin: center;
+  animation: holo-orbit-ccw 24s linear infinite;
+}
+
+.holo-orbit-fast {
+  transform-origin: center;
+  animation: holo-orbit-cw 7s linear infinite;
+}
+
+.holo-float {
+  animation: holo-float 5.2s ease-in-out infinite;
+}
+
+.holo-breathe {
+  transform-origin: center;
+  animation: holo-breathe 3.8s ease-in-out infinite;
+}
+
+.holo-ring-expand {
+  transform-origin: center;
+  animation: holo-ring-expand 4.2s ease-out infinite;
+}
+
+.holo-ring-expand-delay {
+  transform-origin: center;
+  animation: holo-ring-expand 4.2s ease-out 2.1s infinite;
+}
+
+/* Fix SVG transform pivot so rings and sacred emblems rotate & pulse around exact center */
+svg .holo-orbit-cw,
+svg .holo-orbit-ccw,
+svg .holo-orbit-fast,
+svg .holo-breathe,
+svg .holo-ring-expand,
+svg .holo-ring-expand-delay {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+.holo-scan-line {
+  animation: holo-scan-sweep 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.holo-fade-up {
+  animation: holo-fade-up 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.group:hover .holo-orbit-cw {
+  animation-duration: 5.5s;
+}
+
+.group:hover .holo-orbit-ccw {
+  animation-duration: 7.5s;
+}
+
+/* Interface motion: view transitions, drawers, modals, header sheen */
+@keyframes holo-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes holo-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes holo-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes holo-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes holo-dock-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes holo-header-sweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes holo-button-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes holo-grid-drift {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(40px);
+  }
+}
+
+.holo-drawer-in {
+  animation: holo-drawer-in 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.holo-modal-in {
+  animation: holo-modal-in 260ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.holo-backdrop-in {
+  animation: holo-backdrop-in 200ms ease-out backwards;
+}
+
+.holo-view-enter {
+  animation: holo-view-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.holo-dock-rise {
+  animation: holo-dock-rise 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.holo-header-beam {
+  animation: holo-header-sweep 6.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.holo-cta-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.holo-cta-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.holo-cta-sheen:hover::after {
+  animation: holo-button-sheen 650ms ease-out;
+}
+
+.holo-grid-bg {
+  background-image:
+    linear-gradient(rgba(122, 199, 232, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122, 199, 232, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.holo-grid-drift {
+  animation: holo-grid-drift 14s linear infinite;
+}
+
+/* Cosmic Sacred Observatory visual enhancements */
+.brand-gold-text {
+  background: linear-gradient(135deg, #fff7dc 0%, #f5c96b 48%, #d9912b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cosmic-page-aura {
+  position: relative;
+}
+
+.cosmic-page-aura::before {
+  content: "";
+  position: fixed;
+  inset: 4rem 0 0 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 68% 42% at 50% -6%, rgba(232, 176, 75, 0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 52% 48% at 92% 18%, rgba(56, 189, 248, 0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 40% at 8% 82%, rgba(99, 102, 241, 0.07) 0%, transparent 68%);
+}
+
+.cosmic-page-aura > * {
+  position: relative;
+  z-index: 1;
+}
+
+.holo-card {
+  background: linear-gradient(180deg, rgba(14, 24, 46, 0.92) 0%, rgba(7, 13, 27, 0.96) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.07), 0 12px 28px -18px rgba(0, 0, 0, 0.8);
+}
+
+.holo-card:hover {
+  border-color: rgba(232, 176, 75, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(253, 230, 138, 0.16),
+    0 18px 36px -18px rgba(0, 0, 0, 0.9),
+    0 0 24px -10px rgba(232, 176, 75, 0.25);
+}
+
+.holo-panel-surface {
+  background: linear-gradient(180deg, rgba(11, 19, 36, 0.96) 0%, rgba(5, 10, 20, 0.97) 100%);
+  box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.08), 0 22px 46px -18px rgba(0, 0, 0, 0.85);
+}
+
+.holo-cta-primary {
+  background: linear-gradient(135deg, #f8d47b 0%, #e8b04b 55%, #d69329 100%);
+  box-shadow: 0 0 18px -6px rgba(232, 176, 75, 0.55), inset 0 1px 0 rgba(255, 251, 235, 0.55);
+}
+
+.holo-cta-primary:hover {
+  background: linear-gradient(135deg, #fde39b 0%, #f1be5d 55%, #e2a238 100%);
+  box-shadow: 0 0 24px -4px rgba(232, 176, 75, 0.72), inset 0 1px 0 rgba(255, 251, 235, 0.7);
+}
+
+/* Smooth reduced-motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
