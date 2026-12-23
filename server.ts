@@ -1150,7 +1150,7 @@ const JARVIS_TOOLS = [
       properties: {
         view: {
           type: 'string',
-          enum: ['observatory', 'gods', 'canon', 'compare', 'saved'],
+          enum: ['observatory', 'timeline', 'gods', 'canon', 'compare', 'saved'],
         },
       },
       required: ['view'],
@@ -1341,6 +1341,259 @@ app.post('/api/assistant/jarvis', async (req, res) => {
     });
   } catch (err) {
     sendGeminiError(res, err, 'Yantra AI could not respond right now. Please try again.');
+  }
+});
+
+// ── Vedic Heritage Portal (IGNCA) Safe Chapter Reader Proxy ──
+interface VhChapterPayload {
+  url: string;
+  title: string;
+  lines: string[];
+  links: Array<{ label: string; url: string }>;
+  hasDevanagari: boolean;
+  charCount: number;
+  cached?: boolean;
+}
+
+const MAX_VH_CACHE = 500;
+const vhChapterCache = new Map<string, VhChapterPayload>();
+
+function getCachedVh(key: string): VhChapterPayload | undefined {
+  const hit = vhChapterCache.get(key);
+  if (!hit) return undefined;
+  vhChapterCache.delete(key);
+  vhChapterCache.set(key, hit);
+  return hit;
+}
+
+function setCachedVh(key: string, val: VhChapterPayload): void {
+  if (vhChapterCache.size >= MAX_VH_CACHE) {
+    const oldest = vhChapterCache.keys().next().value;
+    if (oldest !== undefined) vhChapterCache.delete(oldest);
+  }
+  vhChapterCache.set(key, val);
+}
+
+const VH_BLOCKED_PATH_RE = /\/(?:wp-admin|wp-json|wp-includes|xmlrpc\.php)/i;
+
+function normalizeAllowedVhUrl(raw: string): URL | null {
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol !== 'https:') return null;
+    if (parsed.hostname.toLowerCase() !== 'vedicheritage.gov.in') return null;
+    if (parsed.username || parsed.password) return null;
+    if (parsed.port && parsed.port !== '443') return null;
+    if (VH_BLOCKED_PATH_RE.test(parsed.pathname)) return null;
+    if (parsed.pathname.includes('..')) return null;
+    parsed.hash = '';
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&#(\d+);/g, (_m, n) => {
+      const code = Number(n);
+      return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_m, h) => {
+      const code = parseInt(h, 16);
+      return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'");
+}
+
+const VH_NOISE_EXACT = new Set([
+  'a', 'a+', 'a-', '×', 'close', 'home', 'audio visual links',
+  'select mandala', 'select samhitas', 'links', 'references',
+  'samhita', 'samhitas', 'brahmana', 'brahmanas', 'aranyaka', 'aranyakas',
+  'upanishad', 'upanishads', 'vedanga', 'vedangas', 'books', 'e-book',
+  'vedic heritage', 'print', 'share', 'mandala', 'kanda', 'adhyaya', 'chapter',
+  'kauthuma upanishads', 'taittiriya upanishads',
+  'hindi translation by pt. sripada damodara satavalekar',
+  'english translation by h.h. wilson',
+  'commentary of sayanacharya',
+  'atharvaveda', 'samaveda', 'yajurveda', 'rigveda',
+]);
+
+function parseVedicHeritageHtml(rawHtml: string, sourceUrl: string): VhChapterPayload {
+  let idx = rawHtml.indexOf('id="content"');
+  if (idx === -1) idx = rawHtml.indexOf('class="site-content"');
+  if (idx === -1) idx = 0;
+  let end = rawHtml.indexOf('<footer', idx);
+  if (end === -1) end = rawHtml.length;
+
+  const seg = rawHtml
+    .slice(idx, end)
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<select[\s\S]*?<\/select>/gi, ' ');
+
+  const titleMatch = seg.match(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/i);
+  const title = titleMatch
+    ? decodeHtmlEntities(titleMatch[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+    : '';
+
+  const links: Array<{ label: string; url: string }> = [];
+  const seenLinks = new Set<string>();
+  const linkRe = /<a[^>]+href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let lm: RegExpExecArray | null;
+  while ((lm = linkRe.exec(seg)) !== null && links.length < 12) {
+    let href = lm[1].trim();
+    if (href.startsWith('/')) href = `https://vedicheritage.gov.in${href}`;
+    else if (href.startsWith('http://vedicheritage.gov.in')) href = `https://${href.slice(7)}`;
+    let okUrl: URL | null = null;
+    try {
+      const candidate = new URL(href);
+      const host = candidate.hostname.toLowerCase();
+      if (
+        candidate.protocol === 'https:' &&
+        (host === 'vedicheritage.gov.in' || host === 'www.namami.gov.in')
+      ) {
+        okUrl = candidate;
+      }
+    } catch {
+      okUrl = null;
+    }
+    if (!okUrl) continue;
+    const lower = okUrl.href.toLowerCase();
+    if (!/\.pdf|flipbook|e-book|\/book/i.test(lower)) continue;
+    if (/administrative-approvals|wp-json|xmlrpc|privacy|disclaimer|copyright|terms|accessibility/i.test(lower)) {
+      continue;
+    }
+    if (seenLinks.has(okUrl.href)) continue;
+    seenLinks.add(okUrl.href);
+    const label = decodeHtmlEntities(lm[2].replace(/<[^>]+>/g, ' '))
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 100);
+    links.push({ label: label || 'Official Source PDF', url: okUrl.href });
+  }
+
+  const withNewlines = seg
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(?:br|p|div|li|h[1-6]|tr)[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, '');
+
+  const decoded = decodeHtmlEntities(withNewlines);
+  const rawLines = decoded.split(/\r?\n/).map((l) => l.replace(/\s+/g, ' ').trim());
+  const lines: string[] = [];
+
+  for (const l of rawLines) {
+    if (!l) continue;
+    const low = l.toLowerCase();
+    if (l.startsWith('id="content"') || l.startsWith('Home - ')) continue;
+    if (VH_NOISE_EXACT.has(low)) continue;
+    if (/^0*\d{1,3}$/.test(l)) continue;
+    if (/^select\s+(mandala|kanda|sukta|adhyaya|samhita)/i.test(low)) continue;
+    if (/^(mandala|kanda|adhyaya)\s*\d+$/i.test(low)) continue;
+    if (/^(samhita|pada|ghana|krama)\s+patha\s+\d+-\d+$/i.test(low)) continue;
+    if (/^dashaka\s+\d+-\d+$/i.test(low)) continue;
+    if (/^\/?(?:video|audio|bgmusic|images?)\/[^\s]+\.(?:mp4|mp3|wav|ogg|jpg|png|gif)$/i.test(low)) continue;
+    if (lines.length > 0 && lines[lines.length - 1] === l) continue;
+    lines.push(l);
+  }
+
+  const hasDevanagari = lines.some((l) => /[\u0900-\u097F]/.test(l));
+  let trimmed = lines;
+  if (hasDevanagari && lines.length > 10) {
+    let lastDeva = -1;
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (/[\u0900-\u097F]/.test(lines[i])) {
+        lastDeva = i;
+        break;
+      }
+    }
+    if (lastDeva >= 0 && lastDeva < lines.length - 1) {
+      const tail = lines.slice(lastDeva + 1);
+      if (tail.every((t) => t.length < 64 && !/[\u0900-\u097F]/.test(t))) {
+        trimmed = lines.slice(0, lastDeva + 1);
+      }
+    }
+  }
+
+  return {
+    url: sourceUrl,
+    title,
+    lines: trimmed,
+    links,
+    hasDevanagari,
+    charCount: trimmed.reduce((acc, s) => acc + s.length, 0),
+  };
+}
+
+app.get('/api/vedic-heritage/chapter', async (req, res) => {
+  const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+  const target = normalizeAllowedVhUrl(rawUrl);
+  if (!target) {
+    res.status(400).json({ error: 'Only verified vedicheritage.gov.in book URLs are allowed.' });
+    return;
+  }
+
+  const cacheKey = target.href;
+  const cached = getCachedVh(cacheKey);
+  if (cached) {
+    res.json({ ...cached, cached: true });
+    return;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 9000);
+  try {
+    let currentUrl = target;
+    let resp: Response | null = null;
+    for (let hop = 0; hop < 3; hop++) {
+      resp = await fetch(currentUrl.href, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; VedYantraReader/1.0)' },
+        redirect: 'manual',
+        signal: controller.signal,
+      });
+      if (resp.status >= 300 && resp.status < 400) {
+        const loc = resp.headers.get('location');
+        if (!loc) break;
+        const resolved = new URL(loc, currentUrl.href);
+        const safeNext = normalizeAllowedVhUrl(resolved.href);
+        if (!safeNext) {
+          res.status(502).json({ error: 'Blocked redirect outside vedicheritage.gov.in.' });
+          return;
+        }
+        currentUrl = safeNext;
+        continue;
+      }
+      break;
+    }
+
+    if (!resp || !resp.ok) {
+      res.status(502).json({ error: 'Could not reach this chapter on Vedic Heritage Portal right now.' });
+      return;
+    }
+
+    const htmlText = await resp.text();
+    if (htmlText.length > 2_500_000) {
+      res.status(502).json({ error: 'Source page is too large to parse safely.' });
+      return;
+    }
+
+    const parsed = parseVedicHeritageHtml(htmlText, target.href);
+    setCachedVh(cacheKey, parsed);
+    res.json({ ...parsed, cached: false });
+  } catch (err) {
+    const isAbort = err instanceof Error && err.name === 'AbortError';
+    res.status(isAbort ? 504 : 502).json({
+      error: isAbort
+        ? 'Vedic Heritage Portal took too long to respond. Please try again.'
+        : 'Unable to load this chapter from Vedic Heritage Portal right now.',
+    });
+  } finally {
+    clearTimeout(timer);
   }
 });
 

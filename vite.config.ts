@@ -77,6 +77,34 @@ export default defineConfig(() => {
                 },
               },
             },
+            {
+              urlPattern: /\/vedic-heritage\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'vedic-heritage-books-cache',
+                expiration: {
+                  maxEntries: 80,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /\/api\/vedic-heritage\/chapter.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'vedic-heritage-chapters-cache',
+                expiration: {
+                  maxEntries: 400,
+                  maxAgeSeconds: 60 * 60 * 24 * 60,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
           ],
         },
         devOptions: {

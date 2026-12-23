@@ -211,6 +211,8 @@ function parseInstantCommands(raw: string): { reply: string; actions: JarvisActi
     actions.push({ type: 'navigate_view', args: { view: 'compare' } });
   } else if (/\b(open saved|my badges|bookmarks|saved section)\b/.test(q)) {
     actions.push({ type: 'navigate_view', args: { view: 'saved' } });
+  } else if (/\b(open timeline|timeline|yuga|chronology|history of hindu|itihas timeline)\b/.test(q)) {
+    actions.push({ type: 'navigate_view', args: { view: 'timeline' } });
   } else if (/\b(go to explore|open explore|home|observatory)\b/.test(q)) {
     actions.push({ type: 'navigate_view', args: { view: 'observatory' } });
   }

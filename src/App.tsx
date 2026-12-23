@@ -32,6 +32,7 @@ import SavedView from './components/SavedView';
 import ScriptureInspector from './components/ScriptureInspector';
 import StarkHudOverlay from './components/StarkHudOverlay';
 import StoryTheaterModal, { type StoryTheaterTarget } from './components/StoryTheaterModal';
+import TimelineView from './components/TimelineView';
 import {
   LAYER_META,
   matchesScriptureSearch,
@@ -546,7 +547,7 @@ export default function App() {
       }
       case 'navigate_view': {
         const view = String(args.view || 'observatory') as ActiveView;
-        if (['observatory', 'gods', 'canon', 'compare', 'saved'].includes(view)) {
+        if (['observatory', 'timeline', 'gods', 'canon', 'compare', 'saved'].includes(view)) {
           setActiveView(view);
           if (view !== 'observatory') setSelectedScripture(null);
           if (view === 'gods') setSelectedDeity(null);
@@ -605,6 +606,7 @@ export default function App() {
           {(
             [
               { id: 'observatory', label: 'Explore' },
+              { id: 'timeline', label: 'Timeline' },
               { id: 'gods', label: 'Gods' },
               { id: 'canon', label: 'Library' },
               { id: 'compare', label: 'Compare' },
@@ -1143,6 +1145,15 @@ export default function App() {
             }}
             bookmarks={bookmarks}
             onToggleBookmark={handleToggleBookmark}
+          />
+        </div>
+      )}
+
+      {activeView === 'timeline' && (
+        <div key="view-timeline" className="holo-view-enter">
+          <TimelineView
+            onOpenScripture={(idOrTitle) => handleOpenByIdOrTitle(idOrTitle)}
+            onOpenDeity={(deity) => handleOpenDeityProfile(deity)}
           />
         </div>
       )}

@@ -42,6 +42,8 @@ export type ScriptureLayerId =
   | 'granthas';
 
 export type InspectMode =
+  | 'fulltext'
+  | 'chapters'
   | 'overview'
   | 'video'
   | 'verses'
@@ -127,7 +129,7 @@ export interface SavedBookmark {
   savedAt: string;
 }
 
-export type ActiveView = 'observatory' | 'gods' | 'canon' | 'compare' | 'saved';
+export type ActiveView = 'observatory' | 'timeline' | 'gods' | 'canon' | 'compare' | 'saved';
 
 export type DeityGroup = 'vedic' | 'trimurti' | 'devi' | 'avatars';
 

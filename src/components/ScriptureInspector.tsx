@@ -23,6 +23,10 @@ import type {
 } from '../types/scripture';
 import LanguageToggle from './LanguageToggle';
 import StoryVideoPlayer from './StoryVideoPlayer';
+import VedicHeritageReader from './VedicHeritageReader';
+import { hasVedicHeritageBook } from '../lib/vedicHeritage';
+import { getBookChapters } from '../data/bookChapters';
+import { buildInstantOfflineDossier } from '../data/instantBookContent';
 
 interface ScriptureInspectorProps {
   scripture: ScriptureNode | null;
@@ -39,6 +43,8 @@ interface ScriptureInspectorProps {
 }
 
 const MODE_TABS: Array<{ id: InspectMode; label: string }> = [
+  { id: 'fulltext', label: 'Full Book' },
+  { id: 'chapters', label: 'Chapters' },
   { id: 'overview', label: 'Simple Guide' },
   { id: 'video', label: 'Story Video' },
   { id: 'verses', label: 'Shlokas' },
@@ -71,7 +77,7 @@ export default function ScriptureInspector({
   const requestIdRef = useRef(0);
 
   useEffect(() => {
-    setMode('overview');
+    setMode(scripture && hasVedicHeritageBook(scripture.id) ? 'fulltext' : 'overview');
     setFocusInput('');
     setActiveFocus('');
     setError(null);
@@ -123,6 +129,14 @@ export default function ScriptureInspector({
 
     setLoading(true);
     setError(null);
+    // Show rich offline guide instantly when there is no cached AI response yet, so books never look blank
+    if (!focusSection) {
+      setDossier((prev) =>
+        prev && prev.scriptureId === targetNode.id
+          ? prev
+          : buildInstantOfflineDossier(targetNode, targetMode)
+      );
+    }
     try {
       const resp = await fetch('/api/scripture/inspect', {
         method: 'POST',
@@ -146,9 +160,11 @@ export default function ScriptureInspector({
       if (parsed.structuralBreakdown && parsed.structuralBreakdown.length >= 3 && !focusSection) {
         onDossierChapters?.(parsed.structuralBreakdown);
       }
-    } catch (err) {
+    } catch {
       if (reqId !== requestIdRef.current) return;
-      setError(err instanceof Error ? err.message : 'Unable to reach the library.');
+      // Graceful offline fallback: keep full instant guide visible with NO dead error box
+      setDossier((prev) => prev || buildInstantOfflineDossier(targetNode, targetMode));
+      setError(null);
     } finally {
       if (reqId === requestIdRef.current) {
         setLoading(false);
@@ -157,7 +173,7 @@ export default function ScriptureInspector({
   };
 
   useEffect(() => {
-    if (!scripture || mode === 'video') return;
+    if (!scripture || mode === 'video' || mode === 'fulltext' || mode === 'chapters') return;
     void fetchDossier(scripture, mode, activeFocus, language);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scripture?.id, mode, activeFocus, language]);
@@ -189,6 +205,7 @@ export default function ScriptureInspector({
 
   const handleFocusSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === 'fulltext' || mode === 'chapters') setMode('overview');
     setActiveFocus(focusInput.trim());
   };
 
@@ -271,7 +288,7 @@ export default function ScriptureInspector({
 
         {/* Mode selector tabs */}
         <div className="holo-scroll mt-3 flex items-center gap-1 overflow-x-auto pb-0.5">
-          {MODE_TABS.map((tab) => {
+          {MODE_TABS.filter((tab) => tab.id !== 'fulltext' || hasVedicHeritageBook(scripture.id)).map((tab) => {
             const active = mode === tab.id;
             return (
               <button
@@ -284,6 +301,7 @@ export default function ScriptureInspector({
                     : 'border-transparent text-slate-400 hover:text-slate-200'
                 }`}
               >
+                {tab.id === 'fulltext' && <BookOpen className="h-3.5 w-3.5 text-emerald-300" />}
                 {tab.id === 'video' && <Film className="h-3.5 w-3.5 text-amber-300" />}
                 <span>{tab.label}</span>
               </button>
@@ -343,7 +361,65 @@ export default function ScriptureInspector({
 
       {/* Scrollable Body */}
       <div className="holo-scroll flex-1 overflow-y-auto px-5 py-5">
-        {mode === 'video' ? (
+        {mode === 'fulltext' ? (
+          <div className="holo-fade-up">
+            <VedicHeritageReader
+              bookId={scripture.id}
+              bookTitle={scripture.title}
+              accentHex={layer.cssColor}
+            />
+          </div>
+        ) : mode === 'chapters' ? (
+          <div className="holo-fade-up space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+              <h3 className="text-xs font-semibold tracking-wider text-amber-300">
+                All Chapters & Complete Descriptions
+              </h3>
+              <span className="text-[11px] text-slate-400">
+                {getBookChapters(scripture).length} sections
+              </span>
+            </div>
+            {getBookChapters(scripture).map((ch) => (
+              <article
+                key={`${scripture.id}-ch-${ch.number}`}
+                className="border border-slate-800 bg-[#091224] p-4 transition-colors hover:border-amber-400/40"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span
+                      className="text-[11px] font-semibold"
+                      style={{ color: layer.cssColor }}
+                    >
+                      {ch.label}
+                    </span>
+                    <h4 className="mt-0.5 text-sm font-semibold text-white">
+                      {ch.title}
+                    </h4>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFocusInput(ch.focusQuery);
+                      setActiveFocus(ch.focusQuery);
+                      setMode('story');
+                    }}
+                    className="shrink-0 border border-slate-700/80 bg-[#050a14] px-2.5 py-1 text-[10px] font-medium text-amber-200 transition-colors hover:border-amber-400/60 hover:bg-amber-400/10"
+                  >
+                    Read Deep
+                  </button>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  {ch.description}
+                </p>
+                {ch.keyHighlight && (
+                  <p className="mt-2 border-l-2 border-amber-400/50 pl-2.5 text-[11px] text-amber-200/90">
+                    {ch.keyHighlight}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        ) : mode === 'video' ? (
           <div className="holo-fade-up">
             <StoryVideoPlayer
               subjectKind="scripture"
