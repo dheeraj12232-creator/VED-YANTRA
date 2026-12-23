@@ -99,7 +99,7 @@ export default function CanonView({
           Vedas, Upanishads, Puranas & Granthas
         </h1>
         <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300">
-          Read complete original Vedic Heritage texts (Samhitas, Upanishads, Brahmanas, Aranyakas & Vedangas) as-is in Devanagari, or search any scripture in English, Hinglish, or Hindi.
+          Read complete Vedas, Upanishads, Brahmanas, Aranyakas, Vedangas &amp; the full 701-verse Bhagavad Gita in 12 Indian languages — plus verified full-book archives and chapter-by-chapter guides for all Itihasas and 18 Mahapuranas.
         </p>
 
         {/* Search + Custom Lookup */}
@@ -256,7 +256,7 @@ export default function CanonView({
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item, idx) => {
             const layer = LAYER_MAP[item.layer];
-            const hasFullBook = hasVedicHeritageBook(item.id);
+            const hasFullBook = item.id === 'bhagavad-gita' || hasVedicHeritageBook(item.id);
             return (
               <article
                 key={item.id}
@@ -295,7 +295,7 @@ export default function CanonView({
                     </div>
                     {hasFullBook && (
                       <span className="shrink-0 text-[10px] font-medium text-emerald-300">
-                        Full Book
+                        {item.id === 'bhagavad-gita' ? 'Full Book · 701 Shlokas' : 'Full Book · 12 Lang'}
                       </span>
                     )}
                   </div>

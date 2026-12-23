@@ -1597,6 +1597,133 @@ app.get('/api/vedic-heritage/chapter', async (req, res) => {
   }
 });
 
+// ── Multi-Language Scripture Translation (12 Indian Languages, LRU Cached) ──
+const TRANSLATION_LANG_LABELS: Record<string, string> = {
+  english: 'clear, simple Indian English',
+  hinglish: 'natural Hinglish (everyday Hindi + simple English written in Roman letters)',
+  hindi: 'simple, clear everyday Hindi (सरल हिन्दी in Devanagari script)',
+  sanskrit: 'clear, graceful Sanskrit (संस्कृतम् in Devanagari script)',
+  bengali: 'simple, natural Bengali (বাংলা in Bengali script)',
+  marathi: 'simple, natural Marathi (मराठी in Devanagari script)',
+  tamil: 'simple, natural Tamil (தமிழ் in Tamil script)',
+  telugu: 'simple, natural Telugu (తెలుగు in Telugu script)',
+  gujarati: 'simple, natural Gujarati (ગુજરાતી in Gujarati script)',
+  kannada: 'simple, natural Kannada (ಕನ್ನಡ in Kannada script)',
+  malayalam: 'simple, natural Malayalam (മലയാളം in Malayalam script)',
+  punjabi: 'simple, natural Punjabi (ਪੰਜਾਬੀ in Gurmukhi script)',
+};
+
+const TRANSLATE_SCHEMA = {
+  type: 'object',
+  properties: {
+    summary: { type: 'string' },
+    translatedLines: {
+      type: 'array',
+      items: { type: 'string' },
+    },
+  },
+  required: ['summary', 'translatedLines'],
+};
+
+const MAX_TRANSLATE_CACHE = 300;
+const translateCache = new Map<string, { targetLanguage: string; summary: string; translatedLines: string[] }>();
+
+function getCachedTranslation(key: string) {
+  const hit = translateCache.get(key);
+  if (!hit) return undefined;
+  translateCache.delete(key);
+  translateCache.set(key, hit);
+  return hit;
+}
+
+function setCachedTranslation(
+  key: string,
+  val: { targetLanguage: string; summary: string; translatedLines: string[] }
+) {
+  if (translateCache.size >= MAX_TRANSLATE_CACHE) {
+    const oldest = translateCache.keys().next().value;
+    if (oldest !== undefined) translateCache.delete(oldest);
+  }
+  translateCache.set(key, val);
+}
+
+app.post('/api/scripture/translate', async (req, res) => {
+  if (!requireApiKey(res)) return;
+  try {
+    const body = req.body ?? {};
+    const targetLanguage = String(body.targetLanguage || '').trim().toLowerCase();
+    const langLabel = TRANSLATION_LANG_LABELS[targetLanguage];
+    if (!langLabel) {
+      res.status(400).json({ error: 'Unsupported target language selected.' });
+      return;
+    }
+
+    const title = String(body.title || '').trim().slice(0, 120);
+    const chapterLabel = String(body.chapterLabel || '').trim().slice(0, 140);
+    const rawLines = Array.isArray(body.lines) ? body.lines : [];
+    const lines = rawLines
+      .map((l: unknown) => String(l ?? '').trim().slice(0, 500))
+      .filter(Boolean)
+      .slice(0, 60);
+
+    if (lines.length === 0) {
+      res.status(400).json({ error: 'No chapter lines provided to translate.' });
+      return;
+    }
+
+    const joinedSample = lines.join('\n').slice(0, 9000);
+    const cacheKey = `tr::${targetLanguage}::${title.toLowerCase()}::${chapterLabel.toLowerCase()}::${joinedSample.slice(0, 180)}::${joinedSample.length}`;
+    const cached = getCachedTranslation(cacheKey);
+    if (cached) {
+      res.json({ ...cached, cached: true });
+      return;
+    }
+
+    const prompt = [
+      `Translate the following sacred scripture chapter into ${langLabel}.`,
+      title ? `Scripture: ${title}` : '',
+      chapterLabel ? `Chapter / Section: ${chapterLabel}` : '',
+      `Keep the translation faithful, respectful, accurate, and easy to understand for everyday readers.`,
+      `Return JSON with:`,
+      `- "summary": a concise 2-sentence overview of this chapter in ${langLabel}.`,
+      `- "translatedLines": an array of translated lines matching the input passages line-for-line in ${langLabel}. Preserve verse numbers (e.g. || 1 || or BG 2.47) where present.`,
+      `Input text:`,
+      joinedSample,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const interaction = await ai.interactions.create({
+      model: MODEL_NAME,
+      input: prompt,
+      system_instruction: `You are a respectful, scholarly Indian scripture translator fluent in Sanskrit, Hindi, Hinglish, English, Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, and Punjabi. Always respond strictly in valid JSON matching the schema.`,
+      generation_config: { thinking_level: 'low' },
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: TRANSLATE_SCHEMA,
+      },
+      store: false,
+    });
+
+    const parsed = parseModelJson<{ summary: string; translatedLines: string[] }>(
+      interaction.output_text,
+      'Could not parse translated scripture response.'
+    );
+    const payload = {
+      targetLanguage,
+      summary: String(parsed.summary || '').trim(),
+      translatedLines: Array.isArray(parsed.translatedLines)
+        ? parsed.translatedLines.map((x) => String(x || '').trim()).filter(Boolean)
+        : [],
+    };
+    setCachedTranslation(cacheKey, payload);
+    res.json({ ...payload, cached: false });
+  } catch (err) {
+    sendGeminiError(res, err, 'Could not translate this chapter right now. Please try again.');
+  }
+});
+
 async function startServer() {
   if (!isProduction) {
     // Vite 8 still serves @vite/client with a hardcoded WS connect to port 24678

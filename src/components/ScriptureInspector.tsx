@@ -3,6 +3,7 @@ import {
   Bookmark,
   BookmarkCheck,
   BookOpen,
+  ExternalLink,
   Film,
   GitCompareArrows,
   Loader2,
@@ -24,9 +25,11 @@ import type {
 import LanguageToggle from './LanguageToggle';
 import StoryVideoPlayer from './StoryVideoPlayer';
 import VedicHeritageReader from './VedicHeritageReader';
+import BhagavadGitaReader from './BhagavadGitaReader';
 import { hasVedicHeritageBook } from '../lib/vedicHeritage';
 import { getBookChapters } from '../data/bookChapters';
 import { buildInstantOfflineDossier } from '../data/instantBookContent';
+import { getBookArchiveLinks, isAllowedArchiveUrl } from '../data/fullBookSources';
 
 interface ScriptureInspectorProps {
   scripture: ScriptureNode | null;
@@ -77,7 +80,9 @@ export default function ScriptureInspector({
   const requestIdRef = useRef(0);
 
   useEffect(() => {
-    setMode(scripture && hasVedicHeritageBook(scripture.id) ? 'fulltext' : 'overview');
+    const hasOfflineFullBook =
+      scripture && (scripture.id === 'bhagavad-gita' || hasVedicHeritageBook(scripture.id));
+    setMode(hasOfflineFullBook ? 'fulltext' : 'overview');
     setFocusInput('');
     setActiveFocus('');
     setError(null);
@@ -288,7 +293,12 @@ export default function ScriptureInspector({
 
         {/* Mode selector tabs */}
         <div className="holo-scroll mt-3 flex items-center gap-1 overflow-x-auto pb-0.5">
-          {MODE_TABS.filter((tab) => tab.id !== 'fulltext' || hasVedicHeritageBook(scripture.id)).map((tab) => {
+          {MODE_TABS.filter(
+            (tab) =>
+              tab.id !== 'fulltext' ||
+              scripture.id === 'bhagavad-gita' ||
+              hasVedicHeritageBook(scripture.id)
+          ).map((tab) => {
             const active = mode === tab.id;
             return (
               <button
@@ -363,11 +373,15 @@ export default function ScriptureInspector({
       <div className="holo-scroll flex-1 overflow-y-auto px-5 py-5">
         {mode === 'fulltext' ? (
           <div className="holo-fade-up">
-            <VedicHeritageReader
-              bookId={scripture.id}
-              bookTitle={scripture.title}
-              accentHex={layer.cssColor}
-            />
+            {scripture.id === 'bhagavad-gita' ? (
+              <BhagavadGitaReader accentHex={layer.cssColor} />
+            ) : (
+              <VedicHeritageReader
+                bookId={scripture.id}
+                bookTitle={scripture.title}
+                accentHex={layer.cssColor}
+              />
+            )}
           </div>
         ) : mode === 'chapters' ? (
           <div className="holo-fade-up space-y-3">
@@ -418,6 +432,39 @@ export default function ScriptureInspector({
                 )}
               </article>
             ))}
+
+            {/* Verified Complete Full-Book Archives (Itihasas, 18 Puranas, Upanishads & Sutras) */}
+            {(() => {
+              const archives = getBookArchiveLinks(scripture.id).filter((l) => isAllowedArchiveUrl(l.url));
+              if (archives.length === 0) return null;
+              return (
+                <div className="mt-5 border border-emerald-400/25 bg-[#071222] p-4">
+                  <div className="text-[11px] font-semibold tracking-wider text-emerald-300">
+                    Read Complete Original Book Online ({scripture.title})
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Verified open digital scripture libraries for full chapters, commentaries &amp; multi-language reading.
+                  </p>
+                  <div className="mt-3 space-y-2">
+                    {archives.map((lnk) => (
+                      <a
+                        key={lnk.url}
+                        href={lnk.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-2 border border-slate-800 bg-[#050a14] px-3 py-2 text-xs text-sky-200 transition-colors hover:border-amber-400/50 hover:text-amber-100"
+                      >
+                        <span className="min-w-0 truncate">
+                          {lnk.label}{' '}
+                          <span className="text-[10px] text-slate-400">· {lnk.languages}</span>
+                        </span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         ) : mode === 'video' ? (
           <div className="holo-fade-up">

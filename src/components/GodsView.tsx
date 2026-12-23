@@ -31,6 +31,7 @@ import type {
 import { DeityHoloGalaxy, DeityUniverseHolo } from './DeityHoloGalaxy';
 import DeitySymbol from './DeitySymbol';
 import LanguageToggle from './LanguageToggle';
+import DeityDivisionsExplorer from './DeityDivisionsExplorer';
 
 interface GodsViewProps {
   language: LanguageMode;
@@ -88,6 +89,7 @@ export default function GodsView({
   const [showHoloStage, setShowHoloStage] = useState(true);
   const [holoExpanded, setHoloExpanded] = useState(false);
   const [heroMedia, setHeroMedia] = useState<'photo' | 'holo'>('photo');
+  const [showDivisions, setShowDivisions] = useState(false);
   const requestIdRef = useRef(0);
 
   const filteredDeities = useMemo(() => {
@@ -845,6 +847,17 @@ export default function GodsView({
           >
             All 33 Koti ({DEITY_CATALOG.filter((d) => d.kotiGroup).length})
           </button>
+          <button
+            type="button"
+            onClick={() => setShowDivisions((v) => !v)}
+            className={`shrink-0 whitespace-nowrap border px-2.5 py-1 font-medium transition-colors ${
+              showDivisions
+                ? 'border-emerald-400 bg-emerald-400/15 text-emerald-200'
+                : 'border-emerald-400/40 bg-emerald-950/25 text-emerald-300 hover:border-emerald-400 hover:bg-emerald-400/15'
+            }`}
+          >
+            {showDivisions ? 'Hide' : 'Open'} 33 Koti Research &amp; All Divisions (13)
+          </button>
           {KOTI_GROUPS.map((kg) => {
             const active = kotiFilter === kg.id;
             return (
@@ -867,6 +880,14 @@ export default function GodsView({
           })}
         </div>
       </div>
+
+      {/* 33 Koti Research & Multiple Nested Deity Divisions Explorer */}
+      {showDivisions && (
+        <DeityDivisionsExplorer
+          onSelectDeity={onSelectDeity}
+          onClose={() => setShowDivisions(false)}
+        />
+      )}
 
       {/* Interactive 3D Gods Pantheon Hologram Stage */}
       {showHoloStage && (

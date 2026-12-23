@@ -7,11 +7,13 @@ import {
   Copy,
   ExternalLink,
   FileText,
+  Languages,
   Loader2,
   Search,
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { READER_LANGUAGES } from './BhagavadGitaReader';
 import {
   fetchVedicHeritageChapter,
   getBundledBook,
@@ -48,6 +50,12 @@ export default function VedicHeritageReader({
   const [fontScale, setFontScale] = useState<'sm' | 'md' | 'lg'>('md');
   const [copied, setCopied] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [targetLang, setTargetLang] = useState('original');
+  const [translationCache, setTranslationCache] = useState<
+    Record<string, { summary: string; translatedLines: string[] }>
+  >({});
+  const [translating, setTranslating] = useState(false);
+  const [translateError, setTranslateError] = useState<string | null>(null);
   const reqIdRef = useRef(0);
   const scrollTopRef = useRef<HTMLDivElement | null>(null);
 
@@ -164,6 +172,57 @@ export default function VedicHeritageReader({
     if (!q) return raw;
     return raw.filter((line) => line.toLowerCase().includes(q));
   }, [chapterData, searchTerm]);
+
+  const activeTranslateKey =
+    chapterData && targetLang !== 'original' && chapterData.lines.length > 0
+      ? `${bookId}::${chapterIdx}::${targetLang}`
+      : null;
+
+  useEffect(() => {
+    if (!chapterData || !activeTranslateKey) {
+      setTranslateError(null);
+      return;
+    }
+    if (translationCache[activeTranslateKey]) {
+      setTranslateError(null);
+      setTranslating(false);
+      return;
+    }
+    const sampleLines = chapterData.lines.slice(0, 45);
+    if (sampleLines.length === 0) return;
+
+    let alive = true;
+    setTranslating(true);
+    setTranslateError(null);
+    fetch('/api/scripture/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: bookTitle,
+        chapterLabel: entry?.chapters[chapterIdx]?.label || chapterData.title,
+        targetLanguage: targetLang,
+        lines: sampleLines,
+      }),
+    })
+      .then(async (resp) => {
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error || 'Translation unavailable right now.');
+        return data as { summary: string; translatedLines: string[] };
+      })
+      .then((data) => {
+        if (!alive) return;
+        setTranslationCache((prev) => ({ ...prev, [activeTranslateKey]: data }));
+        setTranslating(false);
+      })
+      .catch((err) => {
+        if (!alive) return;
+        setTranslateError(err instanceof Error ? err.message : 'Translation failed.');
+        setTranslating(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [chapterData, activeTranslateKey, targetLang, bookTitle, entry, chapterIdx, translationCache]);
 
   const devaTextSize =
     fontScale === 'lg' ? 'text-xl leading-[2.15]' : fontScale === 'sm' ? 'text-[15px] leading-[1.95]' : 'text-[17px] leading-[2.05]';
@@ -345,6 +404,24 @@ export default function VedicHeritageReader({
           </div>
         </div>
 
+        {/* 12-Language Reader Translator */}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 border border-slate-800 bg-[#050a14] px-2.5 py-1.5">
+          <Languages className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+          <span className="text-[11px] text-slate-400">Read in:</span>
+          <select
+            aria-label="Translate chapter language"
+            value={targetLang}
+            onChange={(e) => setTargetLang(e.target.value)}
+            className="flex-1 bg-transparent text-xs text-slate-100 focus:outline-none"
+          >
+            {READER_LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code} className="bg-[#050a14]">
+                {l.code === 'original' ? 'Original Sanskrit Text' : l.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
         {/* In-chapter search */}
         {chapterData && chapterData.lines.length > 6 && (
           <div className="relative mt-2.5">
@@ -396,6 +473,38 @@ export default function VedicHeritageReader({
             )}
           </div>
 
+          {/* Translated view when a target language is selected */}
+          {activeTranslateKey && translating && (
+            <div className="mt-4 flex items-center gap-2 border border-amber-400/30 bg-amber-950/20 px-3 py-2.5 text-xs text-amber-200">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>Translating {activeRef?.label || bookTitle} into {targetLang}...</span>
+            </div>
+          )}
+          {activeTranslateKey && translateError && (
+            <div className="mt-4 border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">
+              {translateError} (Showing original text below.)
+            </div>
+          )}
+          {activeTranslateKey && translationCache[activeTranslateKey] && (
+            <div className="mt-4 border border-emerald-400/30 bg-emerald-950/15 p-3.5">
+              <div className="text-[11px] font-semibold tracking-wider text-emerald-300 uppercase">
+                Translation · {targetLang}
+              </div>
+              {translationCache[activeTranslateKey].summary && (
+                <p className="mt-1.5 border-b border-emerald-400/20 pb-2 text-xs leading-relaxed text-emerald-100">
+                  {translationCache[activeTranslateKey].summary}
+                </p>
+              )}
+              <div className="mt-2.5 space-y-2">
+                {translationCache[activeTranslateKey].translatedLines.map((tl, idx) => (
+                  <p key={idx} className={`select-text text-emerald-50/95 ${bodyTextSize}`}>
+                    {tl}
+                  </p>
+                ))}
+              </div>
+            </div>
+          )}
+
           {filteredLines.length === 0 ? (
             <p className="py-6 text-center text-xs text-slate-400">
               {searchTerm
@@ -404,6 +513,11 @@ export default function VedicHeritageReader({
             </p>
           ) : (
             <div className="mt-4 space-y-2.5">
+              {activeTranslateKey && translationCache[activeTranslateKey] && (
+                <div className="border-t border-slate-800 pt-3 text-[10px] font-semibold tracking-wider text-amber-300/80 uppercase">
+                  Original Sanskrit Text
+                </div>
+              )}
               {filteredLines.map((line, i) => {
                 const isDeva = DEVANAGARI_RE.test(line);
                 const isHeading =
