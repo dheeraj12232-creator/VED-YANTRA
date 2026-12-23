@@ -67,6 +67,10 @@ function setCached(key: string, value: Record<string, unknown>): void {
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
+app.use((_req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self)');
+  next();
+});
 
 function requireApiKey(res: express.Response): boolean {
   if (!process.env.GEMINI_API_KEY) {
@@ -1342,6 +1346,59 @@ app.post('/api/assistant/jarvis', async (req, res) => {
 
 async function startServer() {
   if (!isProduction) {
+    // Vite 8 still serves @vite/client with a hardcoded WS connect to port 24678
+    // in middleware mode even when hmr/ws are false. Provide an inert shim with
+    // full style/hot-context exports so no dead WebSocket errors occur.
+    app.get('/@vite/client', (_req, res) => {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.send(`
+const sheetsMap = new Map();
+export function updateStyle(id, content) {
+  let style = sheetsMap.get(id);
+  if (!style) {
+    style = document.createElement('style');
+    style.setAttribute('type', 'text/css');
+    style.setAttribute('data-vite-dev-id', id);
+    style.textContent = content;
+    document.head.appendChild(style);
+    sheetsMap.set(id, style);
+  } else {
+    style.textContent = content;
+  }
+}
+export function removeStyle(id) {
+  const style = sheetsMap.get(id);
+  if (style) {
+    document.head.removeChild(style);
+    sheetsMap.delete(id);
+  }
+}
+export function injectQuery(url, queryToInject) {
+  if (!url || (!url.startsWith('.') && !url.startsWith('/'))) return url;
+  const pathname = url.replace(/[?#].*$/, '');
+  const hashIdx = url.indexOf('#');
+  const hash = hashIdx >= 0 ? url.slice(hashIdx) : '';
+  const queryIdx = url.indexOf('?');
+  const search = queryIdx >= 0 ? url.slice(queryIdx + 1, hashIdx >= 0 ? hashIdx : undefined) : '';
+  return pathname + '?' + queryToInject + (search ? '&' + search : '') + hash;
+}
+export function createHotContext() {
+  return {
+    data: {},
+    accept() {},
+    acceptExports() {},
+    dispose() {},
+    prune() {},
+    invalidate() {},
+    on() {},
+    off() {},
+    send() {},
+  };
+}
+export class ErrorOverlay extends HTMLElement {}
+`);
+    });
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
